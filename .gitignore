@@ -1,0 +1,48 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Env / secrets
+.env
+.env.*
+!.env.local
+*.pem
+*.key
+
+# Editors / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node / monorepo (future)
+node_modules/
+dist/
+build/
+.turbo/
+.pnpm-store/
+coverage/
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# CloudBase
+.cloudbase/
+functions-dist/
+
+# WeChat miniprogram local
+miniprogram_npm/
+project.private.config.json
+
+# Python / scratch
+__pycache__/
+.venv/
+venv/
+
+# Firecrawl / scrape cache
+.firecrawl/
+
+# Temporary
+/tmp/
+*.tmp
+*.bak

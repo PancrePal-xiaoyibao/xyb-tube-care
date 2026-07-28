@@ -1,0 +1,959 @@
+openapi: "3.0.3"
+info:
+  title: 小胰宝·带管护理君 API
+  description: 胰腺癌术后带管护理小程序 API 接口规范
+  version: "1.0.0"
+  contact:
+    name: 小胰宝团队
+
+servers:
+  - url: https://xiaoyibao-d1g9ztacj8643cc03.ap-shanghai.tcb-api.tencentcloudapi.com/api/v1
+    description: CloudBase 生产环境
+
+paths:
+  # ========== 患者档案 ==========
+  /patient/profile:
+    post:
+      operationId: createOrUpdateProfile
+      tags: [患者档案]
+      summary: 创建/更新患者档案
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientProfileInput"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfileResponse"
+    get:
+      operationId: getProfile
+      tags: [患者档案]
+      summary: 获取患者档案
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PatientProfileResponse"
+
+  # ========== 每日记录 ==========
+  /patient/records:
+    post:
+      operationId: createRecord
+      tags: [每日记录]
+      summary: 创建每日记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DailyRecordInput"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecordResponse"
+    get:
+      operationId: listRecords
+      tags: [每日记录]
+      summary: 获取记录列表
+      parameters:
+        - name: start_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: end_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 30
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecordListResponse"
+
+  /patient/records/{id}:
+    get:
+      operationId: getRecord
+      tags: [每日记录]
+      summary: 获取单条记录详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecordResponse"
+    put:
+      operationId: updateRecord
+      tags: [每日记录]
+      summary: 编辑每日记录（仅当天和昨天可编辑）
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DailyRecordInput"
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyRecordResponse"
+
+  # ========== 首页看板 ==========
+  /patient/dashboard:
+    get:
+      operationId: getDashboard
+      tags: [首页看板]
+      summary: 获取首页看板快照数据
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardResponse"
+
+  # ========== 趋势数据 ==========
+  /patient/trend:
+    get:
+      operationId: getTrend
+      tags: [趋势数据]
+      summary: 获取引流量趋势数据
+      parameters:
+        - name: days
+          in: query
+          schema:
+            type: integer
+            enum: [7, 14, 30]
+            default: 7
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrendResponse"
+
+  # ========== 管口照片 ==========
+  /patient/photos:
+    post:
+      operationId: uploadPhoto
+      tags: [管口照片]
+      summary: 上传管口照片
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                daily_record_id:
+                  type: string
+                  format: uuid
+                photo_date:
+                  type: string
+                  format: date
+      responses:
+        "200":
+          description: 成功
+    get:
+      operationId: listPhotos
+      tags: [管口照片]
+      summary: 获取照片列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: 成功
+
+  # ========== 医护端 ==========
+  /nurse/patients:
+    get:
+      operationId: getNursePatients
+      tags: [医护端]
+      summary: 获取医护负责的患者列表
+      parameters:
+        - name: sort_by
+          in: query
+          schema:
+            type: string
+            enum: [removal_assessment, last_record_date, name]
+            default: removal_assessment
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: 成功
+
+  /nurse/patients/{patientId}:
+    get:
+      operationId: getNursePatientDetail
+      tags: [医护端]
+      summary: 获取单患者完整数据
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+
+  /nurse/patients/{patientId}/contacts:
+    post:
+      operationId: createContactLog
+      tags: [医护端]
+      summary: 创建联系记录
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ContactLogInput"
+      responses:
+        "200":
+          description: 成功
+    get:
+      operationId: getContactLogs
+      tags: [医护端]
+      summary: 获取联系记录历史
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+
+  # ========== 科普文章 ==========
+  /kb/articles:
+    get:
+      operationId: listArticles
+      tags: [科普文章]
+      summary: 获取科普文章列表
+      parameters:
+        - name: category_slug
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: 成功
+
+  /kb/categories:
+    get:
+      operationId: listCategories
+      tags: [科普文章]
+      summary: 获取文章分类列表
+      responses:
+        "200":
+          description: 成功
+
+  /kb/articles/{id}:
+    get:
+      operationId: getArticle
+      tags: [科普文章]
+      summary: 获取文章详情
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+
+  /kb/search:
+    get:
+      operationId: searchArticles
+      tags: [科普文章]
+      summary: 搜索科普文章
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: 成功
+
+  /kb/articles/{id}/favorite:
+    post:
+      operationId: favoriteArticle
+      tags: [科普文章]
+      summary: 收藏文章
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+    delete:
+      operationId: unfavoriteArticle
+      tags: [科普文章]
+      summary: 取消收藏
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+
+  /kb/favorites:
+    get:
+      operationId: listFavorites
+      tags: [科普文章]
+      summary: 我的收藏列表
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: page_size
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: 成功
+
+  # ========== AI 对话 ==========
+  /ai/chat:
+    post:
+      operationId: chat
+      tags: [AI对话]
+      summary: 发送消息获取 AI 回答（SSE 流式）
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: SSE 流式响应
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /ai/questions/suggestions:
+    get:
+      operationId: getQuestionSuggestions
+      tags: [AI对话]
+      summary: 获取上下文问题建议
+      parameters:
+        - name: page
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [dashboard, daily_record, article_detail, history]
+        - name: assessment_level
+          in: query
+          schema:
+            type: string
+            enum: [green, yellow, red, insufficient_data]
+      responses:
+        "200":
+          description: 成功
+
+  # ========== 通用 ==========
+  /common/auth/login:
+    post:
+      operationId: login
+      tags: [通用]
+      summary: 微信登录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code:
+                  type: string
+                  description: wx.login 返回的 code
+              required: [code]
+      responses:
+        "200":
+          description: 成功
+
+  /common/consent:
+    post:
+      operationId: signConsent
+      tags: [通用]
+      summary: 签署同意书
+      responses:
+        "200":
+          description: 成功
+    get:
+      operationId: getConsentStatus
+      tags: [通用]
+      summary: 检查同意状态
+      responses:
+        "200":
+          description: 成功
+
+  /common/care-binding/generate:
+    post:
+      operationId: generateBindingCode
+      tags: [通用]
+      summary: 患者生成绑定码
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      binding_code:
+                        type: string
+                      expires_in:
+                        type: integer
+
+  /common/care-binding/bind:
+    post:
+      operationId: bindCaregiver
+      tags: [通用]
+      summary: 家属使用绑定码绑定
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                binding_code:
+                  type: string
+              required: [binding_code]
+      responses:
+        "200":
+          description: 成功
+
+  /common/care-binding/{id}:
+    delete:
+      operationId: unbindCaregiver
+      tags: [通用]
+      summary: 解绑照护关系
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: 成功
+
+components:
+  schemas:
+    # ===== 通用 =====
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: "ok"
+        data:
+          type: object
+
+    Pagination:
+      type: object
+      properties:
+        page:
+          type: integer
+        page_size:
+          type: integer
+        total:
+          type: integer
+        total_pages:
+          type: integer
+
+    # ===== 患者档案 =====
+    PatientProfileInput:
+      type: object
+      properties:
+        name:
+          type: string
+        gender:
+          type: string
+          enum: [男, 女]
+        birth_date:
+          type: string
+          format: date
+        diagnosis:
+          type: string
+          description: 诊断（如"胰腺导管腺癌"）
+        attending_doctor:
+          type: string
+          description: 主诊教授
+        surgery_date:
+          type: string
+          format: date
+        surgery_type:
+          type: string
+        hospital:
+          type: string
+        discharge_date:
+          type: string
+          format: date
+        tubes:
+          type: array
+          items:
+            $ref: "#/components/schemas/TubeInfoInput"
+      required: [name, surgery_date]
+
+    TubeInfoInput:
+      type: object
+      description: 引流管信息（对应医院表格①②③类型）
+      properties:
+        tube_type:
+          type: string
+          enum: [abdominal, pancreaticojejunostomy, bilioenteric]
+          description: 腹腔引流管/胰肠引流管/胆肠引流管
+        tube_name:
+          type: string
+          description: 引流管名称（如"胰肠吻合口引流管"）
+
+    PatientProfileResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                patient_id:
+                  type: string
+                  format: uuid
+                tube_id:
+                  type: string
+                  format: uuid
+                profile:
+                  $ref: "#/components/schemas/PatientProfileInput"
+
+    # ===== 每日记录 =====
+    DailyRecordInput:
+      type: object
+      description: 每日记录（通用指标 + 每管数据）
+      properties:
+        record_date:
+          type: string
+          format: date
+        temperature:
+          type: number
+          minimum: 35.0
+          maximum: 42.0
+          description: 体温(℃)，每日一次
+        amylase_value:
+          type: integer
+          nullable: true
+        amylase_date:
+          type: string
+          format: date
+          nullable: true
+        site_condition:
+          type: array
+          items:
+            $ref: "#/components/schemas/SiteCondition"
+        abdominal_pain:
+          $ref: "#/components/schemas/PainLevel"
+        diet_status:
+          $ref: "#/components/schemas/DietStatus"
+        bowel_status:
+          $ref: "#/components/schemas/BowelStatus"
+        notes:
+          type: string
+        tubes:
+          type: array
+          minItems: 1
+          maxItems: 3
+          description: 每管每日引流数据（最少1组，最多3组）
+          items:
+            $ref: "#/components/schemas/DailyTubeData"
+      required:
+        - record_date
+        - temperature
+        - site_condition
+        - abdominal_pain
+        - tubes
+
+    DailyTubeData:
+      type: object
+      description: 单管每日引流数据（对应医院表格①②③）
+      properties:
+        tube_id:
+          type: string
+          format: uuid
+          description: 引流管ID（来自tube_info）
+        drainage_volume:
+          type: integer
+          minimum: 0
+          maximum: 5000
+          description: 该管24h引流量(ml)
+        fluid_color:
+          $ref: "#/components/schemas/FluidColor"
+        is_clear:
+          type: boolean
+          description: 是否清澈（对应医院表格"是否清澈"）
+      required:
+        - tube_id
+        - drainage_volume
+        - fluid_color
+        - is_clear
+
+    DailyRecordResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                record_date:
+                  type: string
+                  format: date
+                tubes:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/DailyTubeData"
+                dashboard_update_queued:
+                  type: boolean
+
+    DailyRecordListResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/DailyRecordSummary"
+                pagination:
+                  $ref: "#/components/schemas/Pagination"
+
+    DailyRecordSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        record_date:
+          type: string
+          format: date
+        temperature:
+          type: number
+        tubes:
+          type: array
+          items:
+            properties:
+              tube_id:
+                type: string
+                format: uuid
+              drainage_volume:
+                type: integer
+              fluid_color:
+                $ref: "#/components/schemas/FluidColor"
+              is_clear:
+                type: boolean
+        assessment_level:
+          type: string
+          enum: [green, yellow, red]
+
+    # ===== 首页看板 =====
+    DashboardResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                has_profile:
+                  type: boolean
+                latest_record:
+                  type: object
+                recent_volumes:
+                  type: array
+                  items:
+                    type: integer
+                recent_trend:
+                  type: string
+                removal_assessment:
+                  $ref: "#/components/schemas/RemovalAssessment"
+                record_status:
+                  $ref: "#/components/schemas/RecordStatus"
+
+    RemovalAssessment:
+      type: object
+      properties:
+        level:
+          type: string
+          enum: [green, yellow, red, insufficient_data]
+        level_display:
+          type: string
+        criteria:
+          type: array
+          items:
+            type: object
+            properties:
+              key:
+                type: string
+              label:
+                type: string
+              met:
+                type: boolean
+              detail:
+                type: string
+
+    RecordStatus:
+      type: object
+      properties:
+        recorded_today:
+          type: boolean
+        recorded_yesterday:
+          type: boolean
+        streak_days:
+          type: integer
+        total_days:
+          type: integer
+
+    # ===== 趋势 =====
+    TrendResponse:
+      allOf:
+        - $ref: "#/components/schemas/ApiResponse"
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                days:
+                  type: integer
+                avg_volume:
+                  type: number
+                min_volume:
+                  type: integer
+                max_volume:
+                  type: integer
+                trend_direction:
+                  type: string
+                  enum: [decreasing, stable, increasing]
+                volumes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      date:
+                        type: string
+                        format: date
+                      volume:
+                        type: integer
+                      color:
+                        type: string
+
+    # ===== AI对话 =====
+    ChatRequest:
+      type: object
+      properties:
+        message:
+          type: string
+        context:
+          type: object
+          properties:
+            page:
+              type: string
+            assessment_level:
+              type: string
+        conversation_id:
+          type: string
+          nullable: true
+      required: [message]
+
+    # ===== 联系记录 =====
+    ContactLogInput:
+      type: object
+      properties:
+        contact_type:
+          type: string
+          enum: [phone, wechat, followup]
+        contact_date:
+          type: string
+          format: date-time
+        summary:
+          type: string
+        outcome:
+          type: string
+      required: [contact_type, contact_date]
+
+    # ===== 枚举值（以注释形式记录） =====
+    FluidColor:
+      type: string
+      enum:
+        - clear
+        - light_yellow
+        - light_red
+        - dark_red
+        - turbid_yellow
+        - turbid_green
+      description: |
+        引流液颜色
+        clear=清亮, light_yellow=淡黄, light_red=淡红,
+        dark_red=暗红, turbid_yellow=浑浊黄, turbid_green=浑浊绿
+
+    SiteCondition:
+      type: string
+      enum: [normal, redness, exudate, pain, purulent]
+      description: |
+        管口状况
+        normal=正常, redness=红肿, exudate=渗液, pain=疼痛, purulent=有脓
+
+    PainLevel:
+      type: string
+      enum: [none, mild, moderate, severe]
+      description: |
+        腹痛程度
+        none=无, mild=轻微, moderate=中度, severe=严重
+
+    DietStatus:
+      type: string
+      enum: [normal, reduced, significantly_reduced]
+      description: |
+        进食情况
+        normal=正常, reduced=比平时少, significantly_reduced=明显减少
+
+    BowelStatus:
+      type: string
+      enum: [normal, constipation, diarrhea, not_yet]
+      description: |
+        排便情况
+        normal=正常, constipation=便秘, diarrhea=腹泻, not_yet=未排便
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: CloudBase JWT
+
+security:
+  - bearerAuth: []
