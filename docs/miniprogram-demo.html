@@ -1216,12 +1216,13 @@ body {
         <div class="form-field">
           <label>引流液颜色 <span style="color:var(--accent);">*</span></label>
           <div class="color-selector" id="color-picker-1">
-            <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
             <div class="color-option selected" style="background:#F0D060;" data-color="golden_yellow" title="金黄色"></div>
             <div class="color-option" style="background:#C8D040;" data-color="yellow_green" title="黄绿色"></div>
             <div class="color-option" style="background:#5B8C3E;" data-color="dark_green" title="墨绿色"></div>
-            <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
+            <div class="color-option" style="background:#8B6914;" data-color="brown" title="褐色"></div>
             <div class="color-option" style="background:#E74C3C;" data-color="bright_red" title="鲜红色"></div>
+            <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
+            <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
           </div>
         </div>
         <div class="form-field">
@@ -1245,12 +1246,13 @@ body {
         <div class="form-field">
           <label>引流液颜色 <span style="color:var(--accent);">*</span></label>
           <div class="color-selector" id="color-picker-2">
-            <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
             <div class="color-option selected" style="background:#C8D040;" data-color="yellow_green" title="黄绿色"></div>
             <div class="color-option" style="background:#5B8C3E;" data-color="dark_green" title="墨绿色"></div>
-            <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
+            <div class="color-option" style="background:#8B6914;" data-color="brown" title="褐色"></div>
             <div class="color-option" style="background:#E74C3C;" data-color="bright_red" title="鲜红色"></div>
+            <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
             <div class="color-option" style="background:#F0D060;" data-color="golden_yellow" title="金黄色"></div>
+            <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
           </div>
         </div>
         <div class="form-field">
@@ -1447,10 +1449,10 @@ const patient = {
 
 // 引流管位置枚举（用于 UI 展示与人体图定位）
 const TUBE_POSITIONS = [
-  { key: 'right_upper', label: '右上腹引流管', x: 58, y: 45 },
-  { key: 'right_lower', label: '右下腹引流管', x: 58, y: 62 },
-  { key: 'left_upper', label: '左上腹引流管', x: 42, y: 45 },
-  { key: 'left_lower', label: '左下腹引流管', x: 42, y: 62 }
+  { key: 'right_upper', label: '右上腹引流管', x: 60, y: 45 },
+  { key: 'right_lower', label: '右下腹引流管', x: 58, y: 58 },
+  { key: 'left_upper', label: '左上腹引流管', x: 42, y: 48 },
+  { key: 'left_lower', label: '左下腹引流管', x: 38, y: 45 }
 ];
 
 const tubes = [
@@ -2329,6 +2331,8 @@ function hideRecordForm() {
   // 返回首页（引导区域嵌入首页中）
   document.getElementById('page-home').classList.add('active');
   document.getElementById('tab-home').classList.add('active');
+  // 恢复底部菜单栏
+  document.getElementById('tab-bar').style.display = 'flex';
 }
 
 function togglePatientInfo() {
