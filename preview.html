@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>选择引流管位置</title>
+  <style>
+    :root { --red:#dc2536; --red-dark:#a50f22; --ink:#142b3a; --blue:#2d8eaa; }
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 5%,#fff 0,#edf5f8 65%,#e2edf2 100%);font-family:ui-sans-serif,system-ui,-apple-system,"Microsoft YaHei",Arial,sans-serif;color:var(--ink)}
+    .card{width:min(100%,1120px);padding:42px 40px 32px;border:1px solid #fff;border-radius:32px;background:#ffffffd9;box-shadow:0 24px 70px #23485a24, inset 0 1px #fff;backdrop-filter:blur(10px)}
+    h1{margin:0;text-align:center;font-size:clamp(28px,4vw,46px);letter-spacing:.04em} .sub{margin:12px 0 0;text-align:center;color:#6a7d89;font-size:16px}
+    .stage{position:relative;margin:20px auto 0;width:min(100%,920px);aspect-ratio:1.18/1;overflow:hidden}
+    .art{position:absolute;inset:0;width:100%;height:100%}.human{filter:drop-shadow(0 22px 18px #16445d25)}
+    .label{position:absolute;width:185px;padding:17px 14px;border:1.5px dashed #98a9b3;border-radius:15px;background:#ffffffec;text-align:center;font-size:20px;font-weight:700;box-shadow:0 8px 18px #2f596214;transition:.2s}.label.active{color:var(--red-dark);border-color:var(--red);background:#fff4f5;box-shadow:0 0 0 4px #dc25361a,0 8px 18px #2f596214}
+    .ru{left:1%;top:37%}.rl{left:1%;top:61%}.lu{right:1%;top:37%}.ll{right:1%;top:61%}
+    .spot{position:absolute;width:58px;aspect-ratio:1;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 37% 32%,#fff 0 7%,#ff8690 10%,var(--red) 37%,var(--red-dark) 100%);box-shadow:0 5px 12px #a50f2255,0 0 0 4px #fff,0 0 0 7px var(--red);transform:translate(-50%,-50%);cursor:pointer;transition:transform .18s,box-shadow .18s}.spot:hover{transform:translate(-50%,-50%) scale(1.12)}.spot:focus-visible{outline:4px solid #26799c;outline-offset:6px}.spot.selected{box-shadow:0 5px 12px #a50f2255,0 0 0 5px #fff,0 0 0 9px var(--red),0 0 0 16px #dc253625}
+    #ru{left:42.1%;top:41.8%}#lu{left:57.9%;top:41.8%}#rl{left:41.4%;top:60.2%}#ll{left:58.6%;top:60.2%}
+    .result{margin:4px auto 0;max-width:680px;min-height:61px;padding:16px 20px;border-radius:16px;background:#edf5f8;text-align:center;font-size:18px;line-height:1.55}.result strong{color:var(--red-dark)}
+    .tip{text-align:center;margin:13px 0 0;color:#7b8b95;font-size:13px}
+    @media(max-width:740px){body{padding:0}.card{min-height:100vh;border-radius:0;padding:28px 12px 22px}.stage{width:100%;aspect-ratio:.83/1}.label{width:112px;padding:10px 5px;border-radius:11px;font-size:14px}.ru{left:0;top:36%}.rl{left:0;top:61%}.lu{right:0;top:36%}.ll{right:0;top:61%}.spot{width:44px}.result{margin:8px 8px 0;font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>请选择引流管位置</h1>
+    <p class="sub">点击一个或多个红点，即可标记实际管口位置</p>
+    <section class="stage" aria-label="正面人体引流管位置选择图">
+      <svg class="art" viewBox="0 0 920 780" aria-hidden="true">
+        <defs>
+          <linearGradient id="skin" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#f8fcfe"/><stop offset=".45" stop-color="#d6e7ef"/><stop offset="1" stop-color="#96bacb"/></linearGradient>
+          <linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b5d0dc" stop-opacity=".1"/><stop offset="1" stop-color="#477f98" stop-opacity=".45"/></linearGradient>
+          <linearGradient id="chest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff" stop-opacity=".8"/><stop offset="1" stop-color="#b9d5e0" stop-opacity=".05"/></linearGradient>
+          <filter id="blur"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <ellipse cx="460" cy="740" rx="155" ry="20" fill="#90b8c7" opacity=".22" filter="url(#blur)"/>
+        <!-- Connector lines remain understated, reference-style -->
+        <g stroke="#93a2ab" stroke-width="2.5" stroke-dasharray="7 7" fill="none"><path d="M75 330 H360"/><path d="M75 514 L350 468"/><path d="M845 330 H560"/><path d="M845 514 L570 468"/></g>
+        <g class="human">
+          <ellipse cx="460" cy="142" rx="74" ry="93" fill="url(#skin)"/>
+          <path d="M405 210 Q405 263 372 278 L315 296 Q266 310 247 356 Q231 395 239 447 L274 612 Q279 635 297 630 Q312 627 315 601 L334 504 L347 714 Q349 736 371 736 L411 736 L431 548 L460 548 L489 736 L529 736 Q551 736 553 714 L566 504 L585 601 Q588 627 603 630 Q621 635 626 612 L681 447 Q689 395 673 356 Q654 310 605 296 L548 278 Q515 263 515 210 Q495 237 460 237 Q425 237 405 210Z" fill="url(#skin)"/>
+          <path d="M403 211 Q424 244 460 244 Q496 244 517 211 L517 275 Q495 300 460 300 Q425 300 403 275Z" fill="url(#shade)" opacity=".65"/>
+          <path d="M341 344 Q392 318 460 318 Q528 318 579 344" stroke="url(#chest)" stroke-width="13" fill="none" stroke-linecap="round"/>
+          <path d="M460 309 V525" stroke="#83aabb" stroke-width="3" stroke-dasharray="7 11" opacity=".45"/>
+          <path d="M364 336 Q351 390 371 430 M556 336 Q569 390 549 430" stroke="#81a9b9" stroke-width="3" fill="none" opacity=".35"/>
+        </g>
+      </svg>
+      <div class="label ru" data-for="ru">右上腹引流管</div><div class="label rl" data-for="rl">右下腹引流管</div>
+      <div class="label lu" data-for="lu">左上腹引流管</div><div class="label ll" data-for="ll">左下腹引流管</div>
+      <button class="spot" id="ru" data-name="右上腹引流管" aria-label="选择右上腹引流管" aria-pressed="false"></button>
+      <button class="spot" id="lu" data-name="左上腹引流管" aria-label="选择左上腹引流管" aria-pressed="false"></button>
+      <button class="spot" id="rl" data-name="右下腹引流管" aria-label="选择右下腹引流管" aria-pressed="false"></button>
+      <button class="spot" id="ll" data-name="左下腹引流管" aria-label="选择左下腹引流管" aria-pressed="false"></button>
+    </section>
+    <div id="result" class="result" aria-live="polite">请点击红点选择引流管位置。</div>
+    <p class="tip">正面对照患者本人左右；实际位置以医护人员指导为准。</p>
+  </main>
+  <script>
+    const spots=[...document.querySelectorAll('.spot')], result=document.querySelector('#result');
+    function render(){const selected=spots.filter(s=>s.classList.contains('selected')).map(s=>s.dataset.name);document.querySelectorAll('.label').forEach(l=>l.classList.toggle('active',spots.find(s=>s.id===l.dataset.for)?.classList.contains('selected')));result.innerHTML=selected.length?`已标记：<strong>${selected.join('、')}</strong>`:'请点击红点选择引流管位置。';}
+    spots.forEach(spot=>spot.addEventListener('click',()=>{spot.classList.toggle('selected');spot.setAttribute('aria-pressed',spot.classList.contains('selected'));render()}));
+  </script>
+</body>
+</html>

@@ -6,26 +6,35 @@
  */
 
 // ============================================================
-// 引流液颜色
+// 引流液颜色 (v2.0 — 颜色与性状分离)
+// 医学参考: 正常胆汁=金黄/黄绿/深绿, 感染=浑浊脓性, 出血=淡红/暗红/鲜红, 梗阻=陶土白, 乳糜=乳糜漏
 // ============================================================
 export const FluidColor = {
-  clear: "清亮",
-  light_yellow: "淡黄",
-  light_red: "淡红",
-  dark_red: "暗红",
-  turbid_yellow: "浑浊黄",
-  turbid_green: "浑浊绿",
+  golden_yellow: "金黄色",
+  yellow_green: "黄绿色",
+  dark_green: "墨绿色",
+  brown: "褐色",
+  light_red: "淡红色",
+  dark_red: "暗红色",
+  bright_red: "鲜红色",
+  turbid_pus: "浑浊脓性",
+  clay_white: "陶土色",
+  milky: "乳糜",
 } as const;
 
 export type FluidColorKey = keyof typeof FluidColor;
 
 export const FluidColorColors: Record<FluidColorKey, string> = {
-  clear: "#E8F5E9",
-  light_yellow: "#FFF9C4",
-  light_red: "#FFE0B2",
-  dark_red: "#EF9A9A",
-  turbid_yellow: "#FFCC80",
-  turbid_green: "#C8E6C9",
+  golden_yellow: "#F0D060",
+  yellow_green: "#C8D040",
+  dark_green: "#5B8C3E",
+  brown: "#8B6914",
+  light_red: "#E8A0A0",
+  dark_red: "#B23B2B",
+  bright_red: "#E74C3C",
+  turbid_pus: "#C8A83C",
+  clay_white: "#D5CFC0",
+  milky: "#F0E8D0",
 };
 
 // ============================================================

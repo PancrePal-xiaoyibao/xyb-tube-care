@@ -1,0 +1,1953 @@
+<!--
+================================================================================
+ 小胰宝·带管护理君 — 患者端 Demo 基线版本 v1.0
+================================================================================
+ 保存日期: 2026-07-29
+ 用途: 作为后续首页改动的基线版本
+ 当前已包含功能 (feat):
+   feat/home-dashboard     : 首页看板 (鼓励语 + 今日记录状态 + 体温 + 异常信号)
+   feat/tube-cards         : 引流管数据卡片 (1-3 根，引流量 + 颜色 + 性状 + 趋势)
+   feat/daily-record       : 每日记录表单 (颜色/性状/体温/腹痛/饮食/排便/照片)
+   feat/record-history     : 历史记录页 (列表 + 趋势图 + 中断提示)
+   feat/ai-chat            : AI 护理助手 (FastGPT 模拟)
+   feat/knowledge-base     : 科普文章列表 + 详情
+   feat/mine-profile       : 我的页面 + 授权管理 + 隐私协议
+   feat/bottom-nav         : 底部 Tab 导航
+ 下一版本计划:
+   feat/tube-guide-map     : 首页点选式引流管指引路径 (基于医学插图的 1-4 管点选)
+================================================================================
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小胰宝·带管护理君 — 患者端 Demo</title>
+<style>
+/* ===== Apple-Inspired Design Tokens ===== */
+:root {
+  --accent: #176B52;
+  --accent-hover: #0F4D3A;
+  --accent-press: #125642;
+  --accent-disabled: #B5CCC1;
+  --accent-soft: rgba(23,107,82,0.06);
+  --brand: #5EBB92;
+  --brand-soft: rgba(94,187,146,0.08);
+  --canvas: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-raised: #FAFAFA;
+  --ink: #1D1D1F;
+  --ink-secondary: #6E6E73;
+  --ink-tertiary: #AEAEB2;
+  --ink-quaternary: #D2D2D7;
+  --muted: #6E6E73;
+  --border: rgba(0,0,0,0.06);
+  --border-strong: rgba(0,0,0,0.1);
+  --caution: #B0721A;
+  --caution-soft: #FDF5E6;
+  --danger: #C2463D;
+  --danger-soft: #FEF0EF;
+  --success: #2E8B57;
+  --highlight: #E07B5E;
+  --highlight-soft: #FDF0EC;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-full: 999px;
+  --shadow-xs: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-sheet: 0 12px 48px rgba(0,0,0,0.12);
+  --shadow-bar: 0 -4px 20px rgba(0,0,0,0.06);
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-stack);
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; background: #E8ECEA; padding: 32px;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== Phone Frame ===== */
+.phone {
+  width: 390px; height: 844px; max-height: calc(100vh - 64px);
+  background: var(--canvas);
+  border-radius: 44px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.15), 0 0 0 2px rgba(0,0,0,0.15);
+  overflow: hidden; position: relative;
+  display: flex; flex-direction: column;
+}
+
+/* ===== Status Bar ===== */
+.status-bar {
+  height: 54px; background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 28px 8px; font-size: 12px; font-weight: 600;
+  color: var(--ink); flex-shrink: 0;
+}
+.status-bar .time { width: 54px; text-align: center; }
+.status-bar .icons { display: flex; gap: 6px; align-items: center; }
+.status-bar .icons span { font-size: 11px; }
+
+/* ===== Page Container ===== */
+.page-container { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; }
+.page-container::-webkit-scrollbar { width: 0; }
+
+/* ===== Page Header ===== */
+.page-header {
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  padding: 16px 16px 12px;
+  display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.page-header .avatar {
+  width: 40px; height: 40px; border-radius: var(--radius-full);
+  background: linear-gradient(135deg, var(--accent), var(--brand));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; font-weight: 600;
+}
+.page-header .greeting { flex: 1; }
+.page-header .greeting .hi { font-size: 13px; color: var(--ink-tertiary); }
+.page-header .greeting .name { font-size: 17px; font-weight: 600; color: var(--ink); font-family: var(--font-display); letter-spacing: -0.02em; }
+.page-header .date { font-size: 13px; color: var(--ink-tertiary); }
+
+/* ===== Content Area ===== */
+.content { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+/* ===== Encouragement Bar ===== */
+.encouragement {
+  background: rgba(23,107,82,0.04); border-radius: var(--radius-16);
+  padding: 14px 16px; display: flex; align-items: center; gap: 10px;
+}
+.encouragement .icon { font-size: 20px; }
+.encouragement .text { font-size: 14px; font-weight: 500; color: var(--accent); line-height: 1.4; }
+
+/* ===== Tube Status Cards ===== */
+.tube-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.tube-card {
+  background: var(--surface); border: none; border-radius: var(--radius-20);
+  padding: 16px 18px; display: flex; align-items: center; gap: 12px;
+  box-shadow: var(--shadow-xs);
+}
+.tube-card .tube-number {
+  width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--brand); color: #fff; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.tube-card .tube-number.has-signal { background: var(--caution); }
+.tube-card .tube-info { flex: 1; min-width: 0; }
+.tube-card .tube-label { font-size: 12px; color: var(--ink-tertiary); margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+.tube-card .tube-main { display: flex; align-items: baseline; gap: 6px; }
+.tube-card .tube-volume { font-size: 34px; font-weight: 600; color: var(--ink); line-height: 1; font-variant-numeric: tabular-nums; font-family: var(--font-display); letter-spacing: -0.02em; }
+.tube-card .tube-unit { font-size: 13px; color: var(--ink-tertiary); }
+.tube-card .tube-meta { display: flex; gap: 12px; margin-top: 6px; align-items: center; }
+.tube-card .color-dot {
+  width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0;
+}
+.tube-card .color-label { font-size: 13px; color: var(--ink); }
+.tube-card .clarity-badge {
+  font-size: 12px; padding: 2px 8px; border-radius: var(--radius-full);
+  font-weight: 500;
+}
+.clarity-clear { background: var(--brand-soft); color: var(--accent); }
+.clarity-unclear { background: var(--caution-soft); color: var(--caution); }
+.tube-card .trend { margin-left: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.tube-card .trend-down { color: var(--success); font-size: 13px; font-weight: 500; }
+.tube-card .trend-up { color: var(--caution); font-size: 13px; font-weight: 500; }
+.tube-card .trend-arrow { font-size: 14px; }
+
+/* ===== Quick Status Grid ===== */
+.quick-status { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.status-item {
+  background: var(--surface); border: none; border-radius: var(--radius-16);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: var(--shadow-xs);
+}
+.status-item .status-icon { font-size: 22px; }
+.status-item .status-label { font-size: 12px; color: var(--ink-tertiary); }
+.status-item .status-value { font-size: 17px; font-weight: 600; color: var(--ink); font-family: var(--font-display); }
+.status-item .status-value.caution { color: var(--caution); }
+.status-item .status-value.good { color: var(--success); }
+
+/* ===== Caution Card ===== */
+.caution-card {
+  background: var(--caution-soft); border: none;
+  border-radius: var(--radius-16); padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.caution-card .icon { font-size: 18px; flex-shrink: 0; }
+.caution-card .text { font-size: 14px; color: var(--caution); font-weight: 500; line-height: 1.5; }
+.caution-card .arrow { margin-left: auto; color: var(--caution); font-size: 16px; align-self: center; }
+
+/* ===== Primary CTA ===== */
+.primary-cta {
+  display: block; width: 100%; padding: 15px 0;
+  background: var(--accent); color: #fff;
+  border: none; border-radius: var(--radius-16);
+  font-size: 17px; font-weight: 590; text-align: center;
+  cursor: pointer; font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow: 0 2px 12px rgba(23,107,82,0.2);
+}
+.primary-cta:hover { background: var(--accent-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(23,107,82,0.3); }
+.primary-cta:active { background: var(--accent-hover); transform: translateY(0); }
+
+/* ===== History List ===== */
+.history-group { margin-bottom: 4px; }
+.history-date-header {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  font-family: var(--font-display); letter-spacing: -0.01em;
+  padding: 12px 0 8px; display: flex; align-items: center; gap: 8px;
+}
+.history-date-header .tube-count {
+  font-size: 11px; font-weight: 500; color: var(--ink-tertiary);
+  background: rgba(0,0,0,0.04); padding: 2px 8px; border-radius: var(--radius-full);
+}
+.history-card {
+  background: var(--surface); border: none; border-radius: var(--radius-16);
+  padding: 16px 18px; margin-bottom: 8px;
+  box-shadow: var(--shadow-xs);
+}
+.history-card .tubes-summary { display: flex; flex-direction: column; gap: 8px; }
+.history-card .tube-line {
+  display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink);
+}
+.history-card .tube-line .dot { width: 8px; height: 8px; border-radius: var(--radius-full); flex-shrink: 0; }
+.history-card .row-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.04);
+}
+.history-card .temp { font-size: 12px; color: var(--ink-tertiary); }
+.history-card .site-badge {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+
+/* ===== Profile Tab ===== */
+.profile-section { display: flex; flex-direction: column; gap: 12px; }
+.profile-info-card {
+  background: var(--surface); border: none; border-radius: var(--radius-20);
+  padding: 18px; box-shadow: var(--shadow-xs);
+}
+.profile-info-card .info-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 0; font-size: 14px;
+}
+.profile-info-card .info-row + .info-row { border-top: 1px solid rgba(0,0,0,0.04); }
+.profile-info-card .info-label { color: var(--ink-tertiary); }
+.profile-info-card .info-value { color: var(--ink); font-weight: 500; }
+.profile-info-card .tubes-row {
+  display: flex; align-items: center; gap: 8px;
+}
+.profile-info-card .tube-tag {
+  font-size: 11px; padding: 4px 10px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+
+.profile-menu-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 15px 18px; background: var(--surface);
+  border: none; border-radius: var(--radius-16);
+  font-size: 15px; color: var(--ink); cursor: pointer;
+  box-shadow: var(--shadow-xs); transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.profile-menu-item .menu-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary); }
+.profile-menu-item .menu-icon svg { width: 20px; height: 20px; display: block; }
+.profile-menu-item .arrow { margin-left: auto; color: var(--ink-tertiary); font-size: 14px; }
+
+/* ===== Empty State ===== */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 48px 24px; gap: 16px; text-align: center;
+}
+.empty-state .empty-illustration {
+  width: 120px; height: 80px; background: var(--brand-soft);
+  border-radius: var(--radius-24); display: flex; align-items: center;
+  justify-content: center; font-size: 36px;
+}
+.empty-state .empty-text { font-size: 15px; color: var(--ink-tertiary); line-height: 1.5; }
+.empty-state .empty-cta {
+  padding: 12px 32px; background: var(--accent); color: #fff;
+  border: none; border-radius: var(--radius-16);
+  font-size: 15px; font-weight: 590; cursor: pointer;
+  font-family: var(--font-display); letter-spacing: -0.01em;
+  transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* ===== Bottom Tab Bar ===== */
+.tab-bar {
+  height: 72px; background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0,0,0,0.04);
+  display: flex; align-items: center; justify-content: space-around;
+  flex-shrink: 0; position: relative; z-index: 50; padding-bottom: 12px;
+}
+.tab-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-size: 10px; font-weight: 500; color: var(--ink-tertiary);
+  cursor: pointer; padding: 6px 0; min-width: 56px; border: none; background: none; font-family: var(--font-stack);
+  transition: color 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.tab-item.active { color: var(--accent); }
+.tab-item .tab-icon { font-size: 22px; display: flex; align-items: center; justify-content: center; }
+.tab-item .tab-icon svg { width: 24px; height: 24px; display: block; }
+.tab-item .tab-badge {
+  position: absolute; top: 2px; right: 14px;
+  width: 8px; height: 8px; border-radius: var(--radius-full);
+  background: var(--highlight);
+}
+
+/* ===== Center Record Button ===== */
+.record-fab {
+  width: 54px; height: 54px; border-radius: var(--radius-full);
+  background: linear-gradient(160deg, #176B52, #2D8B6F); color: #fff; border: none;
+  font-size: 28px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; position: absolute; top: -27px; left: 50%; transform: translateX(-50%);
+  box-shadow: 0 4px 20px rgba(23,107,82,0.25); transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  font-family: var(--font-display); line-height: 1;
+}
+.record-fab:hover { transform: translateX(-50%) scale(1.06); box-shadow: 0 6px 24px rgba(23,107,82,0.35); }
+.record-fab:active { transform: translateX(-50%) scale(0.94); }
+
+/* ===== AI Floating Button ===== */
+.ai-fab-wrapper {
+  position: absolute;
+  bottom: 104px;
+  right: 16px;
+  z-index: 100;
+  transition: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ai-fab-wrapper.dragging {
+  z-index: 300;
+  transition: none !important;
+}
+.ai-fab-wrapper.snapping {
+  transition: left 0.35s cubic-bezier(0.32, 0.72, 0, 1), top 0.35s cubic-bezier(0.32, 0.72, 0, 1), right 0.35s cubic-bezier(0.32, 0.72, 0, 1), bottom 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ai-fab-wrapper.dragging .ai-fab {
+  transform: scale(1.08);
+  box-shadow: 0 8px 32px rgba(23,107,82,0.3);
+}
+.ai-fab-wrapper.dragging .ai-fab::before,
+.ai-fab-wrapper.dragging .ai-fab::after,
+.ai-fab-wrapper.dragging .ai-fab .ring3 {
+  animation: none;
+  opacity: 0;
+}
+.ai-fab {
+  width: 56px; height: 56px; border-radius: var(--radius-full);
+  background: #fff; border: none; cursor: grab;
+  position: relative; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 24px rgba(23,107,82,0.2);
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+.ai-fab-wrapper.dragging .ai-fab { cursor: grabbing; }
+.ai-fab:active:not(.ai-fab-wrapper.dragging .ai-fab) { transform: scale(0.94); }
+.ai-fab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ai-fab-icon {
+  width: 40px; height: 40px; display: block; object-fit: contain;
+}
+.ai-fab-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 12px; height: 12px; border-radius: var(--radius-full);
+  background: #52C41A; border: 2px solid #fff;
+}
+
+/* Breathing rings */
+.ai-fab::before, .ai-fab::after, .ai-fab .ring3 {
+  content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(94,187,146,0.35);
+  animation: breathe 2.4s ease-in-out infinite;
+}
+.ai-fab::before {
+  width: 64px; height: 64px; animation-delay: 0s;
+}
+.ai-fab::after {
+  width: 74px; height: 74px; animation-delay: 0.8s;
+}
+.ai-fab .ring3 {
+  width: 84px; height: 84px; animation-delay: 1.6s;
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  border-radius: var(--radius-full);
+  border: 1.5px solid rgba(94,187,146,0.4);
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
+  50% { opacity: 0.7; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* ===== AI Chat Overlay ===== */
+.ai-overlay {
+  position: absolute; inset: 0; background: var(--canvas);
+  z-index: 200; display: flex; flex-direction: column;
+  transition: transform 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ai-overlay.hidden { transform: translateX(100%); }
+
+.ai-chat-header {
+  height: 54px; background: var(--surface);
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 16px 10px; font-size: 12px; font-weight: 600;
+  color: var(--ink); flex-shrink: 0; border-bottom: 1px solid var(--border);
+}
+.ai-chat-header .ai-title {
+  display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600;
+}
+.ai-chat-header .ai-avatar {
+  width: 32px; height: 32px; display: block; object-fit: contain;
+}
+.ai-chat-header .ai-status { font-size: 11px; color: #52C41A; font-weight: 400; }
+.ai-chat-header .close-btn {
+  background: none; border: none; font-size: 20px; color: var(--muted); cursor: pointer; padding: 4px;
+}
+
+.ai-disclaimer {
+  background: #FFFBE6; border-bottom: 1px solid #FFE58F;
+  padding: 8px 16px; font-size: 12px; color: #8C6D00; text-align: center; flex-shrink: 0;
+}
+
+.ai-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.ai-messages::-webkit-scrollbar { width: 0; }
+
+.ai-msg { display: flex; gap: 8px; max-width: 85%; }
+.ai-msg.bot { align-self: flex-start; }
+.ai-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+.ai-msg .msg-avatar {
+  width: 28px; height: 28px; border-radius: var(--radius-full);
+  overflow: hidden; flex-shrink: 0;
+}
+.ai-msg .msg-avatar { display: block; object-fit: contain; }
+.ai-msg.user .msg-avatar {
+  background: var(--brand); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+}
+.ai-msg .msg-bubble {
+  padding: 10px 14px; border-radius: var(--radius-12);
+  font-size: 14px; line-height: 1.5;
+}
+.ai-msg.bot .msg-bubble { background: var(--surface); color: var(--ink); border: 1px solid var(--border); }
+.ai-msg.user .msg-bubble { background: var(--accent); color: #fff; }
+
+.ai-msg .msg-source {
+  margin-top: 8px; padding: 8px 10px; background: var(--brand-soft);
+  border-radius: var(--radius-8); font-size: 12px; color: var(--muted);
+}
+
+.ai-input-bar {
+  padding: 12px 16px 20px; background: var(--surface);
+  border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0;
+}
+.ai-input-bar input {
+  flex: 1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-12);
+  font-size: 14px; font-family: var(--font-stack); outline: none; color: var(--ink);
+}
+.ai-input-bar input:focus { border-color: var(--accent); }
+.ai-input-bar .send-btn {
+  width: 44px; height: 44px; border-radius: var(--radius-12); background: var(--accent);
+  border: none; color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0;
+}
+
+/* ===== Page ===== */
+.page { display: none; flex-direction: column; flex: 1; min-height: 0; }
+.page.active { display: flex; }
+.page-container { min-height: 0; }
+
+/* ===== Record Form Page ===== */
+.form-group-title {
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  padding: 8px 0; display: flex; align-items: center; gap: 8px;
+}
+.form-group-title .num {
+  width: 22px; height: 22px; border-radius: var(--radius-full);
+  background: var(--brand); color: #fff; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.form-field input, .form-field select {
+  padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-12);
+  font-size: 15px; font-family: var(--font-stack); outline: none; color: var(--ink); background: var(--surface);
+}
+.form-field input:focus, .form-field select:focus { border-color: var(--accent); }
+.color-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-option {
+  width: 36px; height: 36px; border-radius: var(--radius-full);
+  border: 2px solid transparent; cursor: pointer; transition: border-color 0.15s;
+}
+.color-option.selected { border-color: var(--accent); }
+.color-option:hover { border-color: var(--accent); }
+.site-checks { display: flex; flex-wrap: wrap; gap: 8px; }
+.site-chip {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-full);
+  font-size: 13px; color: var(--ink); background: var(--surface); cursor: pointer;
+  transition: all 0.15s;
+}
+.site-chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+.site-chip:hover { border-color: var(--accent); }
+
+/* ===== Photo Upload ===== */
+.photo-upload-area {
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;
+}
+.photo-upload-btn {
+  width: 88px; height: 88px; border: 2px dashed var(--border);
+  border-radius: var(--radius-12); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 4px;
+  cursor: pointer; color: var(--ink-tertiary); background: var(--surface);
+  transition: all 0.2s; flex-shrink: 0;
+}
+.photo-upload-btn:hover { border-color: var(--accent); color: var(--accent); }
+.photo-upload-btn .photo-icon { font-size: 28px; line-height: 1; }
+.photo-upload-btn .photo-text { font-size: 11px; }
+.photo-preview {
+  width: 88px; height: 88px; border-radius: var(--radius-12);
+  object-fit: cover; position: relative;
+}
+.photo-preview-wrap {
+  position: relative; width: 88px; height: 88px; flex-shrink: 0;
+}
+.photo-preview-wrap .photo-remove {
+  position: absolute; top: -6px; right: -6px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--ink); color: #fff; border: 2px solid #fff;
+  font-size: 12px; line-height: 18px; text-align: center;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+
+/* ===== Section Divider ===== */
+.section-divider {
+  height: 1px; background: var(--border); margin: 4px 0;
+}
+.section-title {
+  font-size: 15px; font-weight: 600; color: var(--ink); padding-top: 4px;
+}
+
+/* ===== Fixed Bottom Bar ===== */
+.fixed-bottom {
+  padding: 12px 16px 20px; background: var(--surface);
+  border-top: 1px solid var(--border); flex-shrink: 0;
+  box-shadow: var(--shadow-bar);
+}
+
+/* ===== Back Button ===== */
+.back-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.back-header button {
+  background: none; border: none; font-size: 20px; color: var(--ink);
+  cursor: pointer; padding: 4px; display: flex; align-items: center;
+}
+.back-header .title { font-size: 16px; font-weight: 600; color: var(--ink); }
+
+/* ===== Toast ===== */
+.toast {
+  position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+  padding: 10px 24px; background: var(--ink); color: #fff;
+  border-radius: var(--radius-12); font-size: 14px; font-weight: 500;
+  z-index: 300; opacity: 0; transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* ===== Modal Overlay ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 400; display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal-sheet {
+  width: 100%; max-width: 420px; background: #fff;
+  border-radius: 20px 20px 0 0; padding: 0; overflow: hidden;
+  transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.modal-overlay.show .modal-sheet { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 5px; background: #ddd; border-radius: 3px;
+  margin: 12px auto 8px;
+}
+.modal-title {
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  padding: 4px 24px 16px; text-align: center;
+}
+.modal-body { padding: 0 24px 24px; max-height: 60vh; overflow-y: auto; }
+
+/* ===== Privacy Consent Modal ===== */
+.privacy-scroll {
+  background: var(--surface); border-radius: var(--radius-12);
+  padding: 16px; margin-bottom: 16px; max-height: 200px; overflow-y: auto;
+  font-size: 13px; color: var(--ink-secondary); line-height: 1.8;
+}
+.privacy-scroll h4 { font-size: 14px; color: var(--ink); margin: 0 0 8px; }
+.privacy-scroll p { margin: 0 0 8px; }
+.privacy-scroll p:last-child { margin-bottom: 0; }
+.privacy-check-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-size: 13px; color: var(--ink-secondary); cursor: pointer;
+}
+.privacy-check-row input[type="checkbox"] {
+  width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0;
+}
+.btn-row { display: flex; gap: 10px; }
+.btn-row .btn {
+  flex: 1; padding: 12px; border-radius: var(--radius-12); font-size: 15px;
+  font-weight: 600; font-family: var(--font-stack); cursor: pointer;
+  border: none; transition: all 0.15s;
+}
+.btn-row .btn-outline {
+  background: var(--surface); color: var(--ink-secondary); border: 1px solid var(--border);
+}
+.btn-row .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.btn-row .btn-primary {
+  background: var(--accent); color: #fff;
+}
+.btn-row .btn-primary:hover { opacity: 0.9; }
+.btn-row .btn-primary:disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+
+/* ===== Auth Section in Profile ===== */
+.auth-section {
+  margin: 12px 16px; padding: 16px; background: linear-gradient(135deg, #E8F5E9 0%, #F1F8E9 100%);
+  border-radius: var(--radius-16); border: 1px solid rgba(46,125,50,0.12);
+}
+.auth-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.auth-header .auth-icon {
+  width: 44px; height: 44px; border-radius: var(--radius-12);
+  background: rgba(46,125,50,0.1); display: flex; align-items: center;
+  justify-content: center; color: var(--accent);
+}
+.auth-header .auth-icon svg { width: 24px; height: 24px; }
+.auth-header .auth-info { flex: 1; }
+.auth-header .auth-info .auth-label { font-size: 15px; font-weight: 600; color: var(--ink); }
+.auth-header .auth-info .auth-desc { font-size: 12px; color: var(--ink-tertiary); margin-top: 2px; }
+.auth-btn {
+  width: 100%; padding: 10px; border-radius: var(--radius-12);
+  background: var(--accent); color: #fff; font-size: 14px; font-weight: 600;
+  border: none; font-family: var(--font-stack); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.auth-btn:hover { opacity: 0.9; }
+.auth-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--accent); font-weight: 500;
+  padding: 2px 8px; background: rgba(46,125,50,0.08); border-radius: 100px;
+}
+.auth-badge svg { width: 14px; height: 14px; }
+
+/* ===== Filter Tabs ===== */
+.filter-tabs {
+  display: flex; gap: 4px; padding: 8px 16px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.filter-tab {
+  flex: 1; padding: 8px 0; text-align: center; font-size: 13px; font-weight: 500;
+  color: var(--muted); cursor: pointer; border: none; background: none;
+  border-bottom: 2px solid transparent; font-family: var(--font-stack);
+}
+.filter-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ===== Collapsible Patient Info ===== */
+.collapsible-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: var(--brand-soft); border-radius: var(--radius-12);
+  font-size: 14px; font-weight: 500; color: var(--accent); cursor: pointer;
+  margin-bottom: 8px;
+}
+.collapsible-body { display: flex; flex-direction: column; gap: 8px; }
+.collapsible-body.hidden { display: none; }
+.collapsible-body .info-line {
+  display: flex; justify-content: space-between; font-size: 13px;
+}
+.collapsible-body .info-line .l { color: var(--muted); }
+.collapsible-body .info-line .v { color: var(--ink); font-weight: 500; }
+
+/* ===== Toggle Switch ===== */
+.toggle-group { display: flex; gap: 8px; }
+.toggle-btn {
+  flex: 1; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-12);
+  font-size: 14px; text-align: center; cursor: pointer; background: var(--surface);
+  color: var(--ink); font-family: var(--font-stack);
+}
+.toggle-btn.active { background: var(--brand-soft); color: var(--accent); border-color: var(--accent); font-weight: 600; }
+
+/* ===== Home indicator ===== */
+.home-indicator { width: 134px; height: 5px; background: #1A1F1C; border-radius: 100px; margin: 8px auto 0; }
+
+/* ===== Trend Page ===== */
+.trend-section {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-10); padding: 14px; margin-bottom: 12px;
+}
+.trend-section h4 {
+  font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+}
+.trend-bars { display: flex; align-items: flex-end; gap: 6px; height: 120px; padding-top: 4px; }
+.trend-bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.trend-bar {
+  width: 100%; max-width: 28px; border-radius: var(--radius-4) var(--radius-4) 0 0;
+  transition: height 0.5s; min-height: 4px;
+}
+.trend-bar.primary { background: linear-gradient(180deg, var(--brand), var(--accent)); }
+.trend-bar.caution { background: linear-gradient(180deg, var(--caution), #D47020); }
+.trend-bar.danger  { background: linear-gradient(180deg, var(--danger), #C0392B); }
+.trend-bar-label { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.trend-bar-value { font-size: 11px; font-weight: 600; color: var(--ink); }
+
+.trend-summary { display: flex; gap: 12px; margin-top: 10px; }
+.trend-summary-item {
+  flex: 1; background: var(--canvas); border-radius: var(--radius-8);
+  padding: 10px 12px; text-align: center;
+}
+.trend-summary-item .ts-value { font-size: 20px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.trend-summary-item .ts-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.trend-color-dots { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.trend-color-dot {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 11px;
+  padding: 2px 8px; border-radius: var(--radius-full); background: var(--canvas);
+}
+.trend-color-dot .dot { width: 6px; height: 6px; border-radius: var(--radius-full); flex-shrink: 0; }
+
+.ai-analysis-entry {
+  background: linear-gradient(135deg, var(--brand-soft), rgba(94,187,146,0.2));
+  border: 1px solid var(--brand); border-radius: var(--radius-10);
+  padding: 14px; display: flex; align-items: center; gap: 12px; cursor: pointer;
+  margin-top: 12px;
+}
+.ai-analysis-entry .aae-icon {
+  width: 40px; height: 40px; border-radius: var(--radius-full);
+  background: var(--brand); display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.ai-analysis-entry .aae-body { flex: 1; }
+.ai-analysis-entry .aae-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+.ai-analysis-entry .aae-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.ai-analysis-entry .aae-arrow { font-size: 20px; color: var(--accent); }
+
+/* ===== Thinner tab bar for 5 items ===== */
+.tab-item.thin { font-size: 10px; padding: 4px 4px; min-width: 0; }
+</style>
+</head>
+<body>
+
+<!-- ========== PHONE FRAME ========== -->
+<div class="phone" id="phone">
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time">9:41</span>
+    <span class="icons"><span>●●●●</span>&nbsp;<span>WiFi</span>&nbsp;<span>🔋</span></span>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast">保存成功</div>
+
+  <!-- ===== HOME PAGE ===== -->
+  <div class="page active" id="page-home">
+    <div class="page-header">
+      <div class="avatar" id="home-avatar">胰</div>
+      <div class="greeting">
+        <div class="hi">下午好</div>
+        <div class="name" id="home-name">张*明</div>
+      </div>
+      <div class="date" id="home-date">2026年7月29日</div>
+    </div>
+    <div class="page-container">
+      <div class="content">
+        <!-- Encouragement -->
+        <div class="encouragement">
+          <span class="icon">💚</span>
+          <span class="text">坚持记录本身就是很好的习惯，今天也要加油</span>
+        </div>
+
+        <!-- Tube Status Cards -->
+        <div class="tube-cards" id="tube-cards">
+          <!-- Dynamically filled -->
+        </div>
+
+        <!-- Quick Status -->
+        <div class="quick-status">
+          <div class="status-item">
+            <span class="status-icon">📋</span>
+            <span class="status-label">今日记录</span>
+            <span class="status-value" id="status-record">未记录</span>
+          </div>
+          <div class="status-item">
+            <span class="status-icon">🩹</span>
+            <span class="status-label">管口状况</span>
+            <span class="status-value good" id="status-site">正常</span>
+          </div>
+          <div class="status-item">
+            <span class="status-icon">🌡️</span>
+            <span class="status-label">体温</span>
+            <span class="status-value good" id="status-temp">36.5℃</span>
+          </div>
+          <div class="status-item">
+            <span class="status-icon">📊</span>
+            <span class="status-label">异常信号</span>
+            <span class="status-value" id="status-signal">无</span>
+          </div>
+        </div>
+
+        <!-- Caution Card (conditional) -->
+        <div class="caution-card" id="caution-card" style="display:none;cursor:pointer;" onclick="openCautionDetail()">
+          <span class="icon">⚠️</span>
+          <span class="text" id="caution-text">有几个情况值得留意——建议尽早咨询医生</span>
+          <span class="arrow">›</span>
+        </div>
+
+        <div style="height:100px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HISTORY PAGE ===== -->
+  <div class="page" id="page-history">
+    <div class="page-header">
+      <div class="avatar">📋</div>
+      <div class="greeting">
+        <div class="hi">记录</div>
+        <div class="name">历史流水</div>
+      </div>
+    </div>
+    <div class="page-container">
+      <div class="content" id="history-content">
+        <!-- Dynamically filled -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TREND PAGE ===== -->
+  <div class="page" id="page-trend">
+    <div class="page-header">
+      <div class="avatar">📈</div>
+      <div class="greeting">
+        <div class="hi">引流趋势</div>
+        <div class="name">近 7 天变化</div>
+      </div>
+    </div>
+    <div class="page-container">
+      <div class="content" id="trend-content">
+        <!-- Dynamically filled -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE PAGE ===== -->
+  <div class="page" id="page-profile">
+    <div class="page-header">
+      <div class="avatar" id="profile-avatar">胰</div>
+      <div class="greeting">
+        <div class="hi">档案与设置</div>
+        <div class="name" id="profile-name">张*明</div>
+        <div class="name" id="profile-phone" style="font-size:12px;color:var(--ink-tertiary);margin-top:2px;display:none;">138****5678</div>
+        <span class="auth-badge" id="profile-auth-badge" style="margin-top:4px;display:none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          已授权
+        </span>
+      </div>
+    </div>
+    <div class="page-container">
+      <div class="content">
+        <!-- 一键授权区域 -->
+        <div class="auth-section" id="profile-auth-section">
+          <div class="auth-header">
+            <div class="auth-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <div class="auth-info">
+              <div class="auth-label">一键授权</div>
+              <div class="auth-desc">授权后可完整使用所有功能</div>
+            </div>
+          </div>
+          <button class="auth-btn" onclick="quickAuth()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            微信一键授权
+          </button>
+        </div>
+
+        <div class="profile-section">
+          <div class="profile-info-card" id="profile-info">
+            <!-- Dynamically filled -->
+          </div>
+          <div class="profile-menu-item" style="margin-top:4px;" onclick="showPrivacyModal()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </span>
+            <span>数据隐私授权</span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="profile-menu-item" onclick="showCareBinding()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a4 4 0 014-4h4a4 4 0 014 4v1"/></svg>
+            </span>
+            <span>照护绑定</span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="profile-menu-item" onclick="showConsent()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <span>同意书管理</span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="profile-menu-item" onclick="showSettings()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </span>
+            <span>设置</span>
+            <span class="arrow">›</span>
+          </div>
+          <div class="profile-menu-item" onclick="showHelp()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </span>
+            <span>帮助与反馈</span>
+            <span class="arrow">›</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RECORD FORM PAGE ===== -->
+  <div class="page" id="page-record" style="position:absolute;inset:0;z-index:200;">
+    <div class="back-header">
+      <button onclick="hideRecordForm()">‹</button>
+      <span class="title">每日引流管记录</span>
+    </div>
+    <div class="page-container">
+      <div class="content" style="padding-bottom:100px;">
+        <!-- Patient Info (collapsible) -->
+        <div class="collapsible-header" onclick="togglePatientInfo()">
+          <span>📋 患者信息</span><span id="collapse-arrow">▾</span>
+        </div>
+        <div class="collapsible-body" id="patient-info-body">
+          <div class="info-line"><span class="l">姓名</span><span class="v">张*明</span></div>
+          <div class="info-line"><span class="l">诊断</span><span class="v">胰腺导管腺癌</span></div>
+          <div class="info-line"><span class="l">主诊教授</span><span class="v">李教授</span></div>
+          <div class="info-line"><span class="l">手术日期</span><span class="v">2026-07-15</span></div>
+          <div class="info-line"><span class="l">出院日期</span><span class="v">2026-07-25</span></div>
+          <div class="info-line"><span class="l">记录日期</span><span class="v" id="record-date">2026-07-29</span></div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Tube ① Section -->
+        <div class="form-group-title">
+          <span class="num">①</span> 引流管一
+        </div>
+        <div class="form-field">
+          <label>引流管类型</label>
+          <select>
+            <option selected>腹腔引流管</option>
+            <option>胰肠引流管</option>
+            <option>胆肠引流管</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>引流管名称（选填）</label>
+          <input type="text" placeholder="如：胰肠吻合口引流管" value="腹腔引流管">
+        </div>
+        <div class="form-field">
+          <label>24h 引流量 <span style="color:var(--accent);">*</span></label>
+          <input type="number" placeholder="请输入引流量（ml）" value="120" style="font-size:24px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;">
+        </div>
+        <div class="form-field">
+          <label>引流液颜色 <span style="color:var(--accent);">*</span></label>
+          <div class="color-selector" id="color-picker-1">
+            <div class="color-option selected" style="background:#E8F5E9;" data-color="clear" title="清亮"></div>
+            <div class="color-option" style="background:#FFF9C4;" data-color="light_yellow" title="淡黄"></div>
+            <div class="color-option" style="background:#FFE0B2;" data-color="light_red" title="淡红"></div>
+            <div class="color-option" style="background:#EF9A9A;" data-color="dark_red" title="暗红"></div>
+            <div class="color-option" style="background:#FFCC80;" data-color="turbid_yellow" title="浑浊黄"></div>
+            <div class="color-option" style="background:#C8E6C9;" data-color="turbid_green" title="浑浊绿"></div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>是否清澈 <span style="color:var(--accent);">*</span></label>
+          <div class="toggle-group" id="clear-toggle-1">
+            <button class="toggle-btn active" data-clear="true">清澈</button>
+            <button class="toggle-btn" data-clear="false">不澄清</button>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+
+        <!-- Tube ② Section -->
+        <div class="form-group-title">
+          <span class="num">②</span> 引流管二
+        </div>
+        <div class="form-field">
+          <label>引流管类型</label>
+          <select>
+            <option>腹腔引流管</option>
+            <option>胰肠引流管</option>
+            <option selected>胆肠引流管</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>引流管名称（选填）</label>
+          <input type="text" placeholder="如：胆肠吻合口引流管" value="胆肠引流管">
+        </div>
+        <div class="form-field">
+          <label>24h 引流量 <span style="color:var(--accent);">*</span></label>
+          <input type="number" placeholder="请输入引流量（ml）" value="45" style="font-size:24px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;">
+        </div>
+        <div class="form-field">
+          <label>引流液颜色 <span style="color:var(--accent);">*</span></label>
+          <div class="color-selector" id="color-picker-2">
+            <div class="color-option" style="background:#E8F5E9;" data-color="clear" title="清亮"></div>
+            <div class="color-option selected" style="background:#FFF9C4;" data-color="light_yellow" title="淡黄"></div>
+            <div class="color-option" style="background:#FFE0B2;" data-color="light_red" title="淡红"></div>
+            <div class="color-option" style="background:#EF9A9A;" data-color="dark_red" title="暗红"></div>
+            <div class="color-option" style="background:#FFCC80;" data-color="turbid_yellow" title="浑浊黄"></div>
+            <div class="color-option" style="background:#C8E6C9;" data-color="turbid_green" title="浑浊绿"></div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>是否清澈 <span style="color:var(--accent);">*</span></label>
+          <div class="toggle-group" id="clear-toggle-2">
+            <button class="toggle-btn active" data-clear="true">清澈</button>
+            <button class="toggle-btn" data-clear="false">不澄清</button>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title">通用指标</div>
+
+        <div class="form-field">
+          <label>体温 (℃) <span style="color:var(--accent);">*</span></label>
+          <input type="number" step="0.1" placeholder="36.X" value="36.5" style="font-size:24px;font-weight:600;text-align:center;">
+        </div>
+        <div class="form-field">
+          <label>管口状况 <span style="color:var(--accent);">*</span></label>
+          <div class="site-checks" id="site-checks">
+            <div class="site-chip selected" data-site="normal">✔ 正常</div>
+            <div class="site-chip" data-site="redness">红肿</div>
+            <div class="site-chip" data-site="exudate">渗液</div>
+            <div class="site-chip" data-site="pain">疼痛</div>
+            <div class="site-chip" data-site="purulent">有脓</div>
+          </div>
+        </div>
+        <div class="form-field">
+          <label>管口照片 <span style="font-weight:400;color:var(--ink-tertiary);">(选填，建议每周上传)</span></label>
+          <div class="photo-upload-area" id="photo-upload-area">
+            <div class="photo-upload-btn" onclick="triggerPhotoUpload()">
+              <span class="photo-icon">📷</span>
+              <span class="photo-text">拍照/上传</span>
+            </div>
+          </div>
+          <input type="file" id="photo-input" accept="image/*" capture="environment" multiple style="display:none;" onchange="handlePhotoSelect(event)">
+        </div>
+        <div class="form-field">
+          <label>腹痛程度 <span style="color:var(--accent);">*</span></label>
+          <select>
+            <option selected>无</option>
+            <option>轻微</option>
+            <option>中度</option>
+            <option>严重</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>进食情况</label>
+          <select>
+            <option selected>正常</option>
+            <option>比平时少</option>
+            <option>明显减少</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>排便情况</label>
+          <select>
+            <option selected>正常</option>
+            <option>便秘</option>
+            <option>腹泻</option>
+            <option>未排便</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="fixed-bottom">
+      <button class="primary-cta" onclick="saveRecord()">💾 保存记录</button>
+    </div>
+  </div>
+
+  <!-- ===== AI CHAT OVERLAY ===== -->
+  <div class="ai-overlay hidden" id="ai-overlay">
+    <div class="ai-chat-header">
+      <div class="ai-title">
+        <img class="ai-avatar" src="https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/Pop%20Mart%20Character%20Front%20View%20(2).png" alt="logo">
+        <div>
+          <div>小胰宝 AI 助手</div>
+          <div class="ai-status">● 在线</div>
+        </div>
+      </div>
+      <button class="close-btn" onclick="closeAiChat()">✕</button>
+    </div>
+    <div class="ai-disclaimer">
+      ⚠️ 我不是医生，不能提供诊断或拔管建议。最终拔管决策请咨询主治医生。
+    </div>
+    <div class="ai-messages" id="ai-messages">
+      <div class="ai-msg bot">
+        <img class="msg-avatar" src="https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/Pop%20Mart%20Character%20Front%20View%20(2).png" alt="logo">
+        <div class="msg-bubble">
+          你好！我是小胰宝。有什么关于引流管护理的问题可以问我。
+          <div class="msg-source">
+            💡 提示：描述管子的颜色、引流量变化等，我可以帮你看看是否值得留意。
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ai-input-bar">
+      <input type="text" placeholder="输入你的问题..." id="ai-input" onkeydown="if(event.key==='Enter')sendAiMsg()">
+      <button class="send-btn" onclick="sendAiMsg()">↑</button>
+    </div>
+  </div>
+
+  <!-- AI Floating Button -->
+  <div class="ai-fab-wrapper" id="aiFabWrapper">
+    <button class="ai-fab" id="aiFabBtn">
+      <div class="ring3"></div>
+      <img class="ai-fab-icon" src="https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/Pop%20Mart%20Character%20Front%20View%20(2).png" alt="logo" draggable="false">
+      <div class="ai-fab-badge"></div>
+    </button>
+  </div>
+
+  <!-- Bottom Tab Bar -->
+  <div class="tab-bar" id="tab-bar">
+    <div style="position:relative;">
+      <button class="tab-item active" onclick="switchTab('home')" id="tab-home">
+        <span class="tab-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12L12 3l9 9"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>
+        </span>首页
+      </button>
+    </div>
+    <button class="tab-item" onclick="switchTab('history')" id="tab-history">
+      <span class="tab-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </span>历史
+    </button>
+    <div style="position:relative;width:52px;">
+      <button class="record-fab" onclick="showRecordForm()">+</button>
+    </div>
+    <button class="tab-item" onclick="switchTab('trend')" id="tab-trend">
+      <span class="tab-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="17 7 21 7 21 11"/></svg>
+      </span>趋势
+    </button>
+    <div style="position:relative;">
+      <button class="tab-item" onclick="switchTab('profile')" id="tab-profile">
+        <span class="tab-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        </span>我的
+      </button>
+    </div>
+  </div>
+  <div class="home-indicator"></div>
+<!-- ===== 数据隐私授权弹窗 ===== -->
+<div class="modal-overlay" id="privacy-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">🔒 数据隐私授权</div>
+    <div class="modal-body">
+      <div class="privacy-scroll">
+        <h4>小胰宝·带管护理君 用户协议 & 隐私政策</h4>
+        <p><strong>数据收集说明</strong><br>我们会收集您主动记录的引流管数据（引流量、颜色、管口状况等），以及您上传的管口照片。这些数据仅用于辅助您和您的医护团队了解术后恢复情况。</p>
+        <p><strong>数据使用范围</strong><br>您的健康数据将严格用于以下场景：<br>• 生成个人健康趋势分析<br>• 为绑定的医护团队提供随访参考<br>• AI护理助手提供个性化建议<br>我们不会将您的数据用于商业推广或出售给第三方。</p>
+        <p><strong>数据安全</strong><br>所有数据传输采用HTTPS加密，照片存储于安全云存储，仅您本人和您授权的医护人员可以访问。</p>
+        <p><strong>您的权利</strong><br>您可以随时查看、导出或删除您的数据。在「我的」→「隐私设置」中可以撤销授权。</p>
+        <p><strong>免责声明</strong><br>本小程序提供的是术后自我管理辅助工具，不构成医疗诊断或治疗建议。拔管决策请务必咨询您的主治医生。</p>
+      </div>
+      <label class="privacy-check-row" id="privacy-agree-row">
+        <input type="checkbox" id="privacy-agree-check">
+        <span>我已阅读并同意《用户协议》和《隐私政策》</span>
+      </label>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="rejectPrivacy()">暂不同意</button>
+        <button class="btn btn-primary" id="privacy-confirm-btn" disabled onclick="acceptPrivacy()">同意并授权</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ===== Data =====
+const today = new Date();
+const todayStr = `${today.getFullYear()}年${today.getMonth()+1}月${today.getDate()}日`;
+const todayISO = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+
+const patient = {
+  name: '张*明', diagnosis: '胰腺导管腺癌', attendingDoctor: '李教授',
+  surgeryDate: '2026-07-15', dischargeDate: '2026-07-25'
+};
+
+const tubes = [
+  { id: 1, type: '腹腔引流管', name: '腹腔引流管' },
+  { id: 2, type: '胆肠引流管', name: '胆肠引流管' }
+];
+
+// Sample history data
+const historyData = [
+  { date: '2026-07-29', temp: 36.5, site: '正常', tubes: [
+    { tubeId: 1, volume: 120, color: 'clear', isClear: true },
+    { tubeId: 2, volume: 45, color: 'light_yellow', isClear: true }
+  ]},
+  { date: '2026-07-28', temp: 36.6, site: '正常', tubes: [
+    { tubeId: 1, volume: 135, color: 'clear', isClear: true },
+    { tubeId: 2, volume: 50, color: 'light_yellow', isClear: true }
+  ]},
+  { date: '2026-07-27', temp: 36.4, site: '正常', tubes: [
+    { tubeId: 1, volume: 150, color: 'clear', isClear: true },
+    { tubeId: 2, volume: 55, color: 'light_yellow', isClear: true }
+  ]},
+  { date: '2026-07-26', temp: 36.7, site: '红肿', tubes: [
+    { tubeId: 1, volume: 180, color: 'light_red', isClear: false },
+    { tubeId: 2, volume: 70, color: 'turbid_yellow', isClear: false }
+  ]}
+];
+
+const colorMap = { clear:'#E8F5E9', light_yellow:'#FFF9C4', light_red:'#FFE0B2', dark_red:'#EF9A9A', turbid_yellow:'#FFCC80', turbid_green:'#C8E6C9' };
+const colorLabel = { clear:'清亮', light_yellow:'淡黄', light_red:'淡红', dark_red:'暗红', turbid_yellow:'浑浊黄', turbid_green:'浑浊绿' };
+
+// ===== Init =====
+function init() {
+  document.getElementById('home-date').textContent = todayStr;
+  document.getElementById('record-date').textContent = todayISO;
+  renderTubeCards();
+  renderHistory();
+  renderProfile();
+  updateStatus();
+  setupColorPickers();
+  setupSiteChecks();
+  setupClearToggles();
+  clearPhotos();
+  // 确保底部菜单栏默认可见
+  document.getElementById('tab-bar').style.display = 'flex';
+}
+
+function renderTubeCards() {
+  const latest = historyData[0];
+  const container = document.getElementById('tube-cards');
+  container.innerHTML = tubes.map((t, i) => {
+    const td = latest ? latest.tubes.find(x => x.tubeId === t.id) : null;
+    if (!td) return '';
+    const isClear = td.isClear;
+    const hasSignal = !isClear || td.color === 'light_red' || td.color === 'dark_red';
+    let trendHtml = '';
+    if (historyData.length > 1) {
+      const prev = historyData[1].tubes.find(x => x.tubeId === t.id);
+      if (prev) {
+        const diff = td.volume - prev.volume;
+        if (diff < 0) trendHtml = `<div class="trend"><span class="trend-down">↓${Math.abs(diff)}</span><span class="trend-arrow trend-down">↘</span></div>`;
+        else if (diff > 0) trendHtml = `<div class="trend"><span class="trend-up">↑${diff}</span><span class="trend-arrow trend-up">↗</span></div>`;
+      }
+    }
+    return `
+      <div class="tube-card">
+        <div class="tube-number ${hasSignal ? 'has-signal' : ''}">${['①','②','③'][i]}</div>
+        <div class="tube-info">
+          <div class="tube-label">${t.name}</div>
+          <div class="tube-main">
+            <span class="tube-volume">${td.volume}</span><span class="tube-unit">ml</span>
+          </div>
+          <div class="tube-meta">
+            <span class="color-dot" style="background:${colorMap[td.color]}"></span>
+            <span class="color-label">${colorLabel[td.color]}</span>
+            <span class="clarity-badge ${isClear ? 'clarity-clear' : 'clarity-unclear'}">${isClear ? '清澈' : '不澄清'}</span>
+          </div>
+        </div>
+        ${trendHtml}
+      </div>`;
+  }).join('');
+}
+
+function updateStatus() {
+  const latest = historyData[0];
+  document.getElementById('status-record').textContent = '已记录 ✓';
+  document.getElementById('status-record').className = 'status-value good';
+  document.getElementById('status-temp').textContent = latest ? latest.temp + '℃' : '—';
+
+  const hasSignal = latest ? latest.tubes.some(t => !t.isClear) : false;
+  const signalEl = document.getElementById('status-signal');
+  const cautionCard = document.getElementById('caution-card');
+
+  if (historyData.length >= 2) {
+    const prev = historyData[1];
+    const prevHasSignal = prev.tubes.some(t => !t.isClear);
+    if (hasSignal && prevHasSignal) {
+      signalEl.textContent = '需留意';
+      signalEl.className = 'status-value caution';
+      cautionCard.style.display = 'flex';
+    } else {
+      signalEl.textContent = '无';
+      signalEl.className = 'status-value good';
+      cautionCard.style.display = 'none';
+    }
+  } else {
+    signalEl.textContent = '无';
+    signalEl.className = 'status-value good';
+    cautionCard.style.display = 'none';
+  }
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-content');
+  container.innerHTML = historyData.map(day => {
+    const d = new Date(day.date);
+    const dateStr = `${d.getMonth()+1}月${d.getDate()}日`;
+    return `
+      <div class="history-group">
+        <div class="history-date-header">
+          ${dateStr} <span class="tube-count">${day.tubes.length}根管</span>
+        </div>
+        <div class="history-card">
+          <div class="tubes-summary">
+            ${day.tubes.map((td, i) => `
+              <div class="tube-line">
+                <span class="dot" style="background:${colorMap[td.color]}"></span>
+                <span>${['①','②','③'][i]}</span>
+                <strong>${td.volume}ml</strong>
+                <span>${colorLabel[td.color]}</span>
+                <span class="clarity-badge ${td.isClear ? 'clarity-clear' : 'clarity-unclear'}" style="margin-left:auto;">${td.isClear ? '清澈' : '不澄清'}</span>
+              </div>
+            `).join('')}
+          </div>
+          <div class="row-bottom">
+            <span class="temp">🌡 ${day.temp}℃</span>
+            <span class="site-badge">管口${day.site}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderProfile() {
+  document.getElementById('profile-info').innerHTML = `
+    <div class="info-row"><span class="info-label">姓名</span><span class="info-value">${patient.name}</span></div>
+    <div class="info-row"><span class="info-label">诊断</span><span class="info-value">${patient.diagnosis}</span></div>
+    <div class="info-row"><span class="info-label">主诊教授</span><span class="info-value">${patient.attendingDoctor}</span></div>
+    <div class="info-row"><span class="info-label">手术日期</span><span class="info-value">${patient.surgeryDate}</span></div>
+    <div class="info-row"><span class="info-label">出院日期</span><span class="info-value">${patient.dischargeDate}</span></div>
+    <div class="info-row">
+      <span class="info-label">引流管</span>
+      <span class="info-value tubes-row">${tubes.map((t, i) => `<span class="tube-tag">${['①','②','③'][i]} ${t.name}</span>`).join('')}</span>
+    </div>
+  `;
+}
+
+// ===== Tab Switching =====
+function switchTab(tab) {
+  document.getElementById('tab-bar').style.display = 'flex';
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+
+  if (tab === 'home') {
+    document.getElementById('page-home').classList.add('active');
+    document.getElementById('tab-home').classList.add('active');
+  } else if (tab === 'history') {
+    document.getElementById('page-history').classList.add('active');
+    document.getElementById('tab-history').classList.add('active');
+    renderHistory();
+  } else if (tab === 'trend') {
+    document.getElementById('page-trend').classList.add('active');
+    document.getElementById('tab-trend').classList.add('active');
+    renderTrendPage();
+  } else if (tab === 'profile') {
+    document.getElementById('page-profile').classList.add('active');
+    document.getElementById('tab-profile').classList.add('active');
+  }
+
+  // Hide record form if visible
+  document.getElementById('page-record').classList.remove('active');
+}
+
+// ===== Privacy Consent =====
+let privacyConsented = false;
+
+function showPrivacyModal() {
+  document.getElementById('privacy-modal').classList.add('show');
+  // Reset checkbox
+  document.getElementById('privacy-agree-check').checked = false;
+  document.getElementById('privacy-confirm-btn').disabled = true;
+}
+
+function hidePrivacyModal() {
+  document.getElementById('privacy-modal').classList.remove('show');
+}
+
+function acceptPrivacy() {
+  privacyConsented = true;
+  hidePrivacyModal();
+  showToast('✅ 授权成功，感谢您的信任');
+  // Update profile page UI
+  renderAuthStatus();
+}
+
+function rejectPrivacy() {
+  hidePrivacyModal();
+  showToast('您可以稍后再授权，部分功能将受限');
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// ===== One-Click Auth =====
+function quickAuth() {
+  // Simulate wx.getUserProfile / wx.login flow
+  showToast('🔐 正在获取微信授权…');
+  setTimeout(() => {
+    // Simulate success
+    document.getElementById('profile-name').textContent = '张*明';
+    document.getElementById('profile-phone').textContent = '138****5678';
+    document.getElementById('profile-phone').style.display = 'block';
+    document.getElementById('profile-auth-badge').style.display = 'inline-flex';
+    document.getElementById('profile-auth-section').style.display = 'none';
+    showToast('✅ 一键授权成功');
+  }, 1000);
+}
+
+function renderAuthStatus() {
+  const section = document.getElementById('profile-auth-section');
+  const badge = document.getElementById('profile-auth-badge');
+  if (privacyConsented) {
+    if (section) section.style.display = 'none';
+    if (badge) badge.style.display = 'inline-flex';
+  } else {
+    if (section) section.style.display = 'block';
+    if (badge) badge.style.display = 'none';
+  }
+}
+
+// Checkbox enable/disable confirm button
+document.addEventListener('DOMContentLoaded', () => {
+  const check = document.getElementById('privacy-agree-check');
+  const btn = document.getElementById('privacy-confirm-btn');
+  if (check && btn) {
+    check.addEventListener('change', () => {
+      btn.disabled = !check.checked;
+    });
+  }
+  // Also handle row click to toggle checkbox
+  const row = document.getElementById('privacy-agree-row');
+  if (row && check) {
+    row.addEventListener('click', (e) => {
+      if (e.target !== check) {
+        check.checked = !check.checked;
+        check.dispatchEvent(new Event('change'));
+      }
+    });
+  }
+});
+
+// ===== Profile Menu Handlers =====
+function showCareBinding() {
+  alert('照护绑定\n\n家属可通过患者分享的绑定码进行绑定。\n绑定后家属可代为记录，记录会标记为"需确认"。\n患者可随时撤销绑定。');
+}
+function showConsent() {
+  alert('同意书管理\n\n《带管护理数据收集告知同意书》\n\n您确认理解：\n• 记录数据用于自我管理和随访参考\n• 拔管评估仅为参考辅助\n• 最终拔管决策须由主治医生面诊后确定\n• 数据仅你本人和已绑定的医护人员可查看');
+}
+function showSettings() {
+  alert('设置\n\n• 通知提醒：每日记录提醒 19:00\n• 语言：简体中文\n• 深色模式：跟随系统\n• 账户安全：修改密码');
+}
+function showHelp() {
+  alert('帮助与反馈\n\n常见问题：\n1. 如何记录引流量？→ 在首页点击"今日记录"\n2. 家属怎么帮我记录？→ 通过照护绑定\n3. 什么时候可以拔管？→ 请咨询主治医生\n\n紧急情况请拨打 120 或前往就近医院。');
+}
+function openCautionDetail() {
+  const latest = historyData[0];
+  if (!latest) return;
+  let msg = '⚠️ 需要关注的事项：\n\n';
+  latest.tubes.forEach((t, i) => {
+    if (!t.isClear) msg += `• 引流管${['一','二','三'][i]}：引流液不澄清\n`;
+  });
+  if (latest.temp > 37.5) msg += `• 体温偏高：${latest.temp}℃\n`;
+  if (latest.tubeSite && !latest.tubeSite.includes('normal')) msg += `• 管口状况：${latest.tubeSite.join('、')}\n`;
+  msg += '\n建议尽早咨询医生。\n最终诊断由医生面诊确定。';
+  alert(msg);
+}
+
+// ===== Trend Page Rendering =====
+function renderTrendPage() {
+  const colorMap = {
+    'clear': { label: '清亮', dot: '#AED6F1' },
+    'light_yellow': { label: '淡黄', dot: '#F9E79F' },
+    'light_red': { label: '淡红', dot: '#F5B7B1' },
+    'dark_yellow': { label: '深黄', dot: '#F5B041' },
+    'turbid_yellow': { label: '浑浊黄', dot: '#E67E22' },
+    'turbid_green': { label: '浑浊绿', dot: '#7DCEA0' },
+    'bloody': { label: '血性', dot: '#E74C3C' }
+  };
+
+  const container = document.getElementById('trend-content');
+  let html = '';
+
+  tubes.forEach((tube, ti) => {
+    const volumes = historyData.map(r => {
+      const t = r.tubes.find(t => t.tubeId === tube.id);
+      return { date: r.date, volume: t ? t.volume : 0, color: t ? t.color : null };
+    }).reverse();
+    const maxV = Math.max(...volumes.map(v => v.volume), 1);
+
+    const avgV = Math.round(volumes.reduce((s, v) => s + v.volume, 0) / volumes.length);
+    const minV = Math.min(...volumes.map(v => v.volume));
+    const trend = volumes.length >= 2 && volumes[volumes.length-1].volume < volumes[0].volume ? 'down' : 'up';
+
+    html += `
+    <div class="trend-section">
+      <h4>🩺 管${tube.id} · ${tube.name} <span style="font-size:12px;font-weight:400;color:var(--muted);margin-left:auto;">${patient.surgeryDate} 手术</span></h4>
+      <div class="trend-bars">
+        ${volumes.map(v => {
+          const h = Math.max(4, (v.volume / maxV) * 100);
+          const barClass = v.volume > 200 ? 'danger' : v.volume > 100 ? 'caution' : 'primary';
+          return `
+          <div class="trend-bar-col">
+            <span class="trend-bar-value">${v.volume}ml</span>
+            <div class="trend-bar ${barClass}" style="height:${h}px;"></div>
+            <span class="trend-bar-label">${v.date.slice(5)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="trend-summary">
+        <div class="trend-summary-item">
+          <div class="ts-value" style="color:${avgV < 30 ? 'var(--accent)' : avgV < 200 ? 'var(--caution)' : 'var(--danger)'};">${avgV}ml</div>
+          <div class="ts-label">日均引流量</div>
+        </div>
+        <div class="trend-summary-item">
+          <div class="ts-value">${minV}ml</div>
+          <div class="ts-label">最低引流量</div>
+        </div>
+        <div class="trend-summary-item">
+          <div class="ts-value" style="color:${trend === 'down' ? 'var(--accent)' : 'var(--caution)'};">${trend === 'down' ? '↓ 下降' : '↑ 上升'}</div>
+          <div class="ts-label">整体趋势</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <span style="font-size:12px;color:var(--muted);">颜色变化：</span>
+        <div class="trend-color-dots" style="margin-top:4px;">
+          ${volumes.filter(v => v.color).map(v => {
+            const cm = colorMap[v.color] || colorMap['clear'];
+            return `<span class="trend-color-dot"><span class="dot" style="background:${cm.dot};"></span>${v.date.slice(5)}·${cm.label}</span>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+  });
+
+  html += `
+  <div class="ai-analysis-entry" onclick="openAiChat()">
+    <div class="aae-icon">🧠</div>
+    <div class="aae-body">
+      <div class="aae-title">AI 智能分析</div>
+      <div class="aae-desc">让 AI 帮你解读引流趋势，识别重点关注信号</div>
+    </div>
+    <span class="aae-arrow">›</span>
+  </div>`;
+
+  container.innerHTML = html;
+}
+
+// ===== Record Form =====
+function showRecordForm() {
+  // 隐藏所有常规页面，显示记录表单
+  document.querySelectorAll('.page:not(#page-record)').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-record').classList.add('active');
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  // 记录页面不需要显示底部菜单栏
+  document.getElementById('tab-bar').style.display = 'none';
+  // 重置照片
+  clearPhotos();
+}
+
+function hideRecordForm() {
+  document.getElementById('page-record').classList.remove('active');
+  // 返回首页并显示底部菜单栏
+  document.getElementById('page-home').classList.add('active');
+  document.getElementById('tab-home').classList.add('active');
+  document.getElementById('tab-bar').style.display = 'flex';
+}
+
+function togglePatientInfo() {
+  const body = document.getElementById('patient-info-body');
+  const arrow = document.getElementById('collapse-arrow');
+  body.classList.toggle('hidden');
+  arrow.textContent = body.classList.contains('hidden') ? '▸' : '▾';
+}
+
+function setupColorPickers() {
+  document.querySelectorAll('.color-selector').forEach(picker => {
+    picker.querySelectorAll('.color-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        picker.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+      });
+    });
+  });
+}
+
+function setupSiteChecks() {
+  document.getElementById('site-checks').querySelectorAll('.site-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      if (chip.dataset.site === 'normal') {
+        chip.classList.toggle('selected');
+        // If "normal" is selected, deselect others
+        if (chip.classList.contains('selected')) {
+          document.getElementById('site-checks').querySelectorAll('.site-chip').forEach(c => {
+            if (c.dataset.site !== 'normal') c.classList.remove('selected');
+          });
+        }
+      } else {
+        // Deselect "normal" if selecting a symptom
+        document.getElementById('site-checks').querySelector('.site-chip[data-site="normal"]').classList.remove('selected');
+        chip.classList.toggle('selected');
+        // If nothing selected, select "normal"
+        const anySelected = document.getElementById('site-checks').querySelectorAll('.site-chip.selected').length > 0;
+        if (!anySelected) {
+          document.getElementById('site-checks').querySelector('.site-chip[data-site="normal"]').classList.add('selected');
+        }
+      }
+    });
+  });
+}
+
+// ===== Photo Upload =====
+let selectedPhotos = [];
+
+function triggerPhotoUpload() {
+  document.getElementById('photo-input').click();
+}
+
+function handlePhotoSelect(event) {
+  const files = event.target.files;
+  if (!files.length) return;
+  const area = document.getElementById('photo-upload-area');
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      selectedPhotos.push(e.target.result);
+      renderPhotoPreviews(area);
+    };
+    reader.readAsDataURL(file);
+  }
+  // Reset input so same file can be re-selected
+  event.target.value = '';
+}
+
+function renderPhotoPreviews(area) {
+  // Clear area and rebuild
+  area.innerHTML = '';
+  selectedPhotos.forEach((src, index) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-preview-wrap';
+    wrap.innerHTML = `
+      <img class="photo-preview" src="${src}" alt="管口照片${index + 1}">
+      <div class="photo-remove" onclick="removePhoto(${index})">✕</div>
+    `;
+    area.appendChild(wrap);
+  });
+  // Add upload button at the end (limit 4 photos)
+  if (selectedPhotos.length < 4) {
+    const btn = document.createElement('div');
+    btn.className = 'photo-upload-btn';
+    btn.innerHTML = '<span class="photo-icon">📷</span><span class="photo-text">拍照/上传</span>';
+    btn.onclick = triggerPhotoUpload;
+    area.appendChild(btn);
+  }
+}
+
+function removePhoto(index) {
+  selectedPhotos.splice(index, 1);
+  renderPhotoPreviews(document.getElementById('photo-upload-area'));
+}
+
+function clearPhotos() {
+  selectedPhotos = [];
+  renderPhotoPreviews(document.getElementById('photo-upload-area'));
+}
+
+function setupClearToggles() {
+  document.querySelectorAll('.toggle-group').forEach(group => {
+    group.querySelectorAll('.toggle-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  });
+}
+
+function saveRecord() {
+  // Read form data
+  const form = document.getElementById('page-record');
+  const inputs = form.querySelectorAll('input[type="number"]');
+  const selects = form.querySelectorAll('select');
+
+  // Tube 1 data
+  const tube1Volume = parseInt(inputs[0]?.value) || 0;
+  const tube1Color = document.querySelector('#color-picker-1 .color-option.selected')?.dataset?.color || 'clear';
+  const tube1Clear = document.querySelector('#clear-toggle-1 .toggle-btn.active')?.dataset?.clear === 'true';
+
+  // Tube 2 data
+  const tube2Volume = parseInt(inputs[1]?.value) || 0;
+  const tube2Color = document.querySelector('#color-picker-2 .color-option.selected')?.dataset?.color || 'light_yellow';
+  const tube2Clear = document.querySelector('#clear-toggle-2 .toggle-btn.active')?.dataset?.clear === 'true';
+
+  // General data
+  const temp = parseFloat(inputs[2]?.value) || 36.5;
+  const siteChips = [];
+  document.querySelectorAll('#site-checks .site-chip.selected').forEach(c => siteChips.push(c.dataset.site));
+  const abdominalPain = selects[3]?.value || '无';
+  const diet = selects[4]?.value || '正常';
+  const bowel = selects[5]?.value || '正常';
+
+  // Create new record
+  const now = new Date();
+  const dateStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const newRecord = {
+    date: dateStr,
+    tubes: [
+      { name: '腹腔引流管', volume: tube1Volume, color: tube1Color, isClear: tube1Clear },
+      { name: '胆肠引流管', volume: tube2Volume, color: tube2Color, isClear: tube2Clear }
+    ],
+    temp: temp,
+    tubeSite: siteChips.length > 0 ? siteChips : ['normal'],
+    abdominalPain: abdominalPain,
+    diet: diet,
+    bowel: bowel,
+    photos: [...selectedPhotos]
+  };
+
+  // Check if today's record already exists
+  const todayIndex = historyData.findIndex(r => r.date === dateStr);
+  if (todayIndex >= 0) {
+    historyData[todayIndex] = newRecord;
+  } else {
+    historyData.unshift(newRecord);
+    // Sort by date descending
+    historyData.sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  // Re-render all views
+  renderDashboard();
+  renderHistory();
+  renderTrendPage();
+  renderProfile();
+
+  // Show toast
+  const toast = document.getElementById('toast');
+  toast.textContent = '✅ 记录保存成功';
+  toast.classList.add('show');
+  setTimeout(() => { toast.classList.remove('show'); clearPhotos(); hideRecordForm(); }, 1200);
+}
+
+// ===== AI Chat =====
+function openAiChat() {
+  document.getElementById('ai-overlay').classList.remove('hidden');
+}
+
+function closeAiChat() {
+  document.getElementById('ai-overlay').classList.add('hidden');
+}
+
+function sendAiMsg() {
+  const input = document.getElementById('ai-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const container = document.getElementById('ai-messages');
+
+  // Append user message
+  container.insertAdjacentHTML('beforeend', `
+    <div class="ai-msg user">
+      <div class="msg-avatar">我</div>
+      <div class="msg-bubble">${text}</div>
+    </div>
+  `);
+  input.value = '';
+
+  // Keyword-based intelligent response
+  const lower = text.toLowerCase();
+  let response;
+  if (lower.includes('引流') && (lower.includes('多') || lower.includes('量') || lower.includes('增'))) {
+    response = { text: '术后引流液量会逐渐减少。如果您的引流量连续3天增加超过50%，或单日超过300ml，建议及时咨询医生。目前根据您的记录，引流量在正常范围之内。请继续每日记录观察趋势。', source: '基于《胰腺术后引流管管理指南》' };
+  } else if (lower.includes('颜色') || lower.includes('红') || lower.includes('浑浊') || lower.includes('黄')) {
+    response = { text: '引流液颜色是需要关注的重要指标。清亮或淡黄色属于正常。如果出现暗红色、浑浊或有异味，可能是感染或出血的信号，建议联系医生评估。', source: '基于《胰腺术后引流管管理指南》' };
+  } else if (lower.includes('拔管') || lower.includes('拔')) {
+    response = { text: '拔管需要满足几个条件：引流量持续低于50ml/天、颜色清亮、没有感染征象、管口状况良好。您的数据看起来不错，可以咨询医生是否可以拔管。最终拔管决策需要主治医生面诊后确定。', source: '' };
+  } else if (lower.includes('疼') || lower.includes('痛') || lower.includes('不舒服')) {
+    response = { text: '术后轻微疼痛是正常的，但如果疼痛突然加重、持续不缓解，或伴随发热，建议及时联系医生。目前您的记录中疼痛程度可控，继续观察。', source: '基于术后常见症状管理' };
+  } else if (lower.includes('体温') || lower.includes('发烧') || lower.includes('发热')) {
+    response = { text: '术后体温略高（37.5℃以下）属于正常术后反应。如果体温持续超过38℃超过24小时，可能是感染信号，建议咨询医生。您目前的体温记录在正常范围内。', source: '基于术后常见症状管理' };
+  } else if (lower.includes('饮食') || lower.includes('吃') || lower.includes('胃口')) {
+    response = { text: '胰腺术后饮食需要循序渐进：从流食→半流食→软食→普食。少食多餐，避免油腻。如果食欲明显下降或进食后腹痛加重，建议咨询营养科医生。', source: '基于胰腺术后饮食管理建议' };
+  } else if (lower.includes('管口') || lower.includes('感染') || lower.includes('红肿')) {
+    response = { text: '管口护理非常重要：保持清洁干燥、定期换药、避免牵拉。如果出现发红、肿胀、疼痛、有脓性分泌物，可能是感染征象，建议尽早就医处理。', source: '基于引流管护理规范' };
+  } else if (lower.includes('记录') || lower.includes('打卡') || lower.includes('忘记')) {
+    response = { text: '坚持每日记录很棒！您可以补记昨天和今天的记录。超过48小时的记录无法修改，超过7天的无法补记。养成习惯就好，差一两天没关系。', source: '' };
+  } else {
+    const randomResponses = [
+      { text: '根据您描述的情况，目前引流量在正常范围内。建议继续每日记录，如果颜色突然变红或浑浊，需要留意识别。', source: '基于《胰腺术后引流管管理指南》' },
+      { text: '数据看起来很不错，可以咨询医生是否可以拔管了。不过最终拔管决策需要主治医生面诊后确定。', source: '' },
+      { text: '有几个情况值得留意：引流量如果连续3天增加超过50%，建议尽早咨询医生。同时注意管子出口有没有发红、疼痛的情况。', source: '基于历史数据趋势分析' },
+      { text: '感谢您的提问！我是小胰宝AI护理助手，可以帮助您了解术后引流管管理、饮食建议、恢复注意事项。我不是医生，不能提供诊断或拔管建议。如有疑问请咨询主治医生。', source: '' }
+    ];
+    response = randomResponses[Math.floor(Math.random() * randomResponses.length)];
+  }
+
+  // Simulate bot response
+  setTimeout(() => {
+    let html = `<div class="ai-msg bot">
+      <img class="msg-avatar" src="https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/Pop%20Mart%20Character%20Front%20View%20(2).png" alt="logo">
+      <div class="msg-bubble">${response.text}`;
+    if (response.source) {
+      html += `<div class="msg-source">📚 ${response.source}</div>`;
+    }
+    html += `<div class="msg-disclaimer" style="font-size:11px;color:var(--ink-light);margin-top:6px;">⚠️ 我是AI护理助手，不能替代医生诊断。如有不适请及时就医。</div>`;
+    html += `</div></div>`;
+    container.insertAdjacentHTML('beforeend', html);
+    container.scrollTop = container.scrollHeight;
+  }, 800);
+
+  container.scrollTop = container.scrollHeight;
+}
+
+// ===== Floating Button Drag & Snap =====
+(function() {
+  const wrapper = document.getElementById('aiFabWrapper');
+  const btn = document.getElementById('aiFabBtn');
+  if (!wrapper || !btn) return;
+  const phone = wrapper.parentElement;
+  if (!phone) return;
+
+  let pointerId = null;
+  let startX = 0, startY = 0;
+  let startLeft = 0, startTop = 0;
+  let hasMoved = false;
+  const MOVE_THRESHOLD = 6;
+
+  function rectToPhone(rect) {
+    const pr = phone.getBoundingClientRect();
+    return { left: rect.left - pr.left, top: rect.top - pr.top };
+  }
+
+  function ensureAbsolute() {
+    var s = getComputedStyle(wrapper);
+    if (s.right !== 'auto' || s.bottom !== 'auto') {
+      var r = rectToPhone(wrapper.getBoundingClientRect());
+      wrapper.style.left = r.left + 'px';
+      wrapper.style.top  = r.top + 'px';
+      wrapper.style.right = 'auto';
+      wrapper.style.bottom = 'auto';
+    }
+  }
+
+  function snapToEdge() {
+    var r = rectToPhone(wrapper.getBoundingClientRect());
+    var w = wrapper.offsetWidth, h = wrapper.offsetHeight;
+    var pw = phone.clientWidth, ph = phone.clientHeight;
+    var m = 16;
+    r.top = Math.max(m, Math.min(ph - h - m - 80, r.top));
+    r.left = (r.left + w / 2 < pw / 2) ? m : pw - w - m;
+
+    wrapper.classList.add('snapping');
+    wrapper.style.left = r.left + 'px';
+    wrapper.style.top  = r.top + 'px';
+    wrapper.style.right = 'auto';
+    wrapper.style.bottom = 'auto';
+    setTimeout(function() { wrapper.classList.remove('snapping'); }, 360);
+  }
+
+  function onDown(e) {
+    if (pointerId !== null) return;   // already tracking
+    pointerId = e.pointerId;
+    hasMoved = false;
+    // capture pointer so we keep receiving move/up even outside the button
+    btn.setPointerCapture(e.pointerId);
+    ensureAbsolute();
+    startLeft = parseFloat(wrapper.style.left) || 0;
+    startTop  = parseFloat(wrapper.style.top)  || 0;
+    startX = e.clientX;
+    startY = e.clientY;
+    wrapper.classList.add('dragging');
+    e.preventDefault();
+  }
+
+  function onMove(e) {
+    if (e.pointerId !== pointerId) return;
+    var dx = e.clientX - startX;
+    var dy = e.clientY - startY;
+    if (!hasMoved && (Math.abs(dx) > MOVE_THRESHOLD || Math.abs(dy) > MOVE_THRESHOLD)) {
+      hasMoved = true;
+    }
+    if (!hasMoved) return;
+    var nw = wrapper.offsetWidth, nh = wrapper.offsetHeight;
+    var pw = phone.clientWidth, ph = phone.clientHeight;
+    wrapper.style.left = Math.max(0, Math.min(pw - nw, startLeft + dx)) + 'px';
+    wrapper.style.top  = Math.max(0, Math.min(ph - nh, startTop  + dy)) + 'px';
+    e.preventDefault();
+  }
+
+  function onUp(e) {
+    if (e.pointerId !== pointerId) return;
+    pointerId = null;
+    wrapper.classList.remove('dragging');
+    if (hasMoved) {
+      snapToEdge();
+    } else {
+      // tap → open chat
+      openAiChat();
+    }
+    hasMoved = false;
+  }
+
+  // Pointer Events (unified touch + mouse)
+  btn.addEventListener('pointerdown', onDown);
+  btn.addEventListener('pointermove', onMove);
+  btn.addEventListener('pointerup',   onUp);
+  btn.addEventListener('pointercancel', onUp);
+  // Suppress synthetic click after drag
+  btn.addEventListener('click', function(e) {
+    if (hasMoved) { e.stopPropagation(); e.preventDefault(); }
+  });
+})();
+
+// ===== Init on load =====
+init();
+</script>
+
+</body>
+</html>

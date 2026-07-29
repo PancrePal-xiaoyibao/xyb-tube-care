@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小胰宝·带管护理君 — 医护端 Demo</title>
+<style>
+/* ===== Apple-Inspired Design Tokens ===== */
+:root {
+  --accent: #176B52;
+  --accent-hover: #0F4D3A;
+  --accent-press: #125642;
+  --accent-soft: rgba(23,107,82,0.06);
+  --brand: #5EBB92;
+  --brand-soft: rgba(94,187,146,0.08);
+  --canvas: #F5F5F7;
+  --surface: #FFFFFF;
+  --surface-raised: #FAFAFA;
+  --ink: #1D1D1F;
+  --ink-secondary: #6E6E73;
+  --ink-tertiary: #AEAEB2;
+  --ink-quaternary: #D2D2D7;
+  --muted: #6E6E73;
+  --border: rgba(0,0,0,0.06);
+  --border-strong: rgba(0,0,0,0.1);
+  --caution: #B0721A;
+  --caution-soft: #FDF5E6;
+  --danger: #C2463D;
+  --danger-soft: #FEF0EF;
+  --success: #2E8B57;
+  --highlight: #E07B5E;
+  --highlight-soft: #FDF0EC;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-24: 24px;
+  --radius-full: 999px;
+  --shadow-xs: 0 1px 3px rgba(0,0,0,0.04);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  --shadow-sheet: 0 12px 48px rgba(0,0,0,0.08);
+  --shadow-card: 0 2px 8px rgba(0,0,0,0.04);
+  --font-stack: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+  --font-mono: "SF Mono", "SFMono-Regular", ui-monospace, Menlo, Monaco, Consolas, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-stack);
+  background: #E8ECEA;
+  display: flex; justify-content: center; align-items: center;
+  min-height: 100vh; padding: 32px;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ===== Desktop Frame ===== */
+.desktop {
+  width: 1280px; height: 800px;
+  background: var(--canvas);
+  border-radius: var(--radius-16);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.12);
+  display: flex; overflow: hidden;
+}
+
+/* ===== Left Sidebar ===== */
+.sidebar {
+  width: 230px; background: rgba(255,255,255,0.65);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(0,0,0,0.04);
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+
+.sidebar-logo {
+  padding: 20px 16px 16px; display: flex; align-items: center; gap: 10px;
+}
+.sidebar-logo .logo-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-8);
+  background: linear-gradient(135deg, var(--accent), var(--brand));
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 16px; font-weight: 700;
+}
+.sidebar-logo .logo-text h3 { font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.3; }
+.sidebar-logo .logo-text .sub { font-size: 11px; color: var(--muted); }
+
+.sidebar-nav { flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  border-radius: var(--radius-8); font-size: 14px; font-weight: 500;
+  color: var(--muted); cursor: pointer; border: none; background: none;
+  font-family: var(--font-stack); transition: all 0.15s; text-align: left;
+}
+.nav-item:hover { background: rgba(0,0,0,0.03); color: var(--ink); }
+.nav-item.active { background: var(--brand-soft); color: var(--accent); font-weight: 600; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+.nav-item .nav-badge {
+  margin-left: auto; font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+.nav-badge.red { background: var(--danger-soft); color: var(--danger); }
+.nav-badge.yellow { background: var(--caution-soft); color: var(--caution); }
+.nav-badge.green { background: var(--brand-soft); color: var(--accent); }
+
+.nav-section { padding: 16px 12px 4px; font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.sidebar-footer {
+  padding: 16px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.sidebar-footer .user-avatar {
+  width: 32px; height: 32px; border-radius: var(--radius-full);
+  background: var(--brand); display: flex; align-items: center;
+  justify-content: center; color: #fff; font-size: 13px; font-weight: 600;
+}
+.sidebar-footer .user-info { flex: 1; }
+.sidebar-footer .user-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+.sidebar-footer .user-role { font-size: 11px; color: var(--ink-tertiary); white-space: nowrap; }
+
+/* ===== Main Content Area ===== */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+.main-header {
+  height: 56px; background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px; gap: 16px; flex-shrink: 0;
+}
+.main-header .page-title { font-size: 16px; font-weight: 600; color: var(--ink); margin-right: auto; }
+.main-header .search-input {
+  padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-8);
+  font-size: 13px; width: 200px; font-family: var(--font-stack); outline: none; color: var(--ink);
+}
+.main-header .search-input::placeholder { color: var(--ink-tertiary); }
+.main-header .search-input:focus { background: rgba(0,0,0,0.05); }
+.main-header .header-action {
+  padding: 6px 14px; border-radius: var(--radius-8); font-size: 13px;
+  border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  color: var(--ink); font-family: var(--font-stack); display: flex; align-items: center; gap: 4px;
+}
+.main-header .header-action:hover { background: var(--brand-soft); }
+
+/* ===== Main Body ===== */
+.main-body { flex: 1; display: flex; overflow: hidden; }
+
+/* ===== Inbox List (Left Panel) ===== */
+.inbox-panel { width: 380px; border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+
+.filter-tabs {
+  display: flex; padding: 0 12px; background: var(--surface); gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.filter-tab {
+  padding: 10px 14px; font-size: 13px; font-weight: 500; color: var(--muted);
+  cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent;
+  font-family: var(--font-stack); display: flex; align-items: center; gap: 6px;
+  transition: all 0.15s;
+}
+.filter-tab:hover { color: var(--ink-secondary); }
+.filter-tab.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.filter-tab .count {
+  font-size: 11px; padding: 1px 6px; border-radius: var(--radius-full);
+  background: var(--brand-soft); color: var(--accent); font-weight: 600;
+}
+
+.inbox-list { flex: 1; overflow-y: auto; padding: 4px 8px; }
+.inbox-list::-webkit-scrollbar { width: 4px; }
+.inbox-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ===== Alert Card ===== */
+.alert-card {
+  background: var(--surface); border: none; border-radius: var(--radius-16);
+  padding: 14px 16px; margin-bottom: 6px; cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.32, 0.72, 0, 1); position: relative;
+  box-shadow: var(--shadow-xs);
+}
+.alert-card:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+.alert-card.active { box-shadow: var(--shadow-sm); background: var(--accent-soft); }
+
+.alert-card .alert-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.alert-card .level-dot { width: 10px; height: 10px; border-radius: var(--radius-full); flex-shrink: 0; }
+.level-dot.red { background: var(--danger); }
+.level-dot.yellow { background: var(--caution); }
+.level-dot.green { background: var(--brand); }
+
+.alert-card .patient-name { font-size: 14px; font-weight: 600; color: var(--ink); }
+.alert-card .alert-badge {
+  margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full);
+  font-weight: 600;
+}
+.alert-badge.pending { background: var(--danger-soft); color: var(--danger); }
+.alert-badge.assigned { background: var(--caution-soft); color: var(--caution); }
+.alert-badge.observing { background: var(--brand-soft); color: var(--accent); }
+
+.alert-card .alert-reason { font-size: 13px; color: var(--ink-secondary); line-height: 1.45; margin-bottom: 6px; }
+.alert-card .alert-meta {
+  font-size: 11px; color: var(--ink-tertiary);
+  display: flex; gap: 16px;
+}
+
+/* ===== Patient Detail (Right Panel) ===== */
+.detail-panel { flex: 1; overflow-y: auto; }
+.detail-panel::-webkit-scrollbar { width: 4px; }
+.detail-panel::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.detail-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  height: 100%; color: var(--muted); gap: 12px;
+}
+.detail-empty .empty-icon { font-size: 48px; opacity: 0.5; }
+.detail-empty .empty-text { font-size: 14px; font-weight: 500; color: var(--ink-tertiary); }
+
+.detail-content { padding: 16px 20px; }
+.detail-content h3 { font-size: 15px; font-weight: 600; color: var(--ink); font-family: var(--font-display); letter-spacing: -0.01em; margin: 24px 0 12px; }
+.detail-content h3:first-child { margin-top: 0; }
+
+/* ===== Patient Info Header ===== */
+.patient-info-bar {
+  display: flex; align-items: center; gap: 14px; padding: 16px 24px;
+  background: var(--surface); border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.patient-info-bar .pi-name { font-size: 18px; font-weight: 600; color: var(--ink); font-family: var(--font-display); letter-spacing: -0.02em; }
+.patient-info-bar .pi-meta { font-size: 12px; color: var(--ink-tertiary); margin-top: 2px; }
+.patient-info-bar .pi-badge {
+  font-size: 11px; padding: 3px 8px; border-radius: var(--radius-full);
+  margin-left: 8px;
+}
+.pi-badge.confirmed { background: rgba(46,139,87,0.06); color: var(--success); }
+.pi-badge.needs-confirmation { background: var(--caution-soft); color: var(--caution); }
+
+.patient-info-bar .pi-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* ===== Patient Profile & LLM Summary Cards ===== */
+.profile-card {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 18px 20px; margin-top: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.profile-card .pc-title {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.profile-card .pc-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+}
+.profile-card .pc-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid rgba(0,0,0,0.03);
+  font-size: 13px;
+}
+.profile-card .pc-row.full-width { grid-column: 1 / -1; }
+.profile-card .pc-label { color: var(--ink-tertiary); flex-shrink: 0; margin-right: 12px; }
+.profile-card .pc-value { color: var(--ink); font-weight: 500; text-align: right; }
+.profile-card .pc-team { display: flex; gap: 10px; }
+.profile-card .team-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; padding: 4px 10px; border-radius: var(--radius-full);
+  background: rgba(0,0,0,0.03); color: var(--ink-secondary);
+}
+.profile-card .tubes-list { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.profile-card .tube-tag {
+  font-size: 11px; padding: 3px 9px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+
+.llm-card {
+  background: rgba(23,107,82,0.04); border: none; border-radius: var(--radius-24);
+  padding: 18px 20px; margin-top: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.llm-card .llm-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font-size: 13px; font-weight: 600; color: var(--ink);
+}
+.llm-card .llm-header .llm-badge {
+  font-size: 10px; padding: 2px 7px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 600;
+}
+.llm-card .llm-body {
+  font-size: 13px; line-height: 1.7; color: var(--ink-secondary);
+}
+
+.btn-sm {
+  padding: 7px 16px; border-radius: var(--radius-12); font-size: 12px; font-weight: 590;
+  cursor: pointer; font-family: var(--font-stack); border: none;
+  transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-press); }
+.btn-outline { background: transparent; color: var(--accent); border: 1px solid rgba(23,107,82,0.25); }
+.btn-outline:hover { background: var(--accent-soft); border-color: var(--accent); }
+
+/* ===== Info Grid ===== */
+.info-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+}
+.info-grid .info-row {
+  display: flex; justify-content: space-between; padding: 6px 12px;
+  font-size: 13px; border-radius: var(--radius-8);
+}
+.info-grid .info-row:nth-child(odd) { background: var(--brand-soft); }
+.info-grid .info-label { color: var(--ink-tertiary); }
+.info-grid .info-value { color: var(--ink); font-weight: 500; }
+.info-grid .tubes-tag-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.info-grid .tube-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+
+/* ===== Assessment Signals ===== */
+.signal-block {
+  background: var(--surface); border: none; border-radius: var(--radius-16);
+  padding: 16px; margin-bottom: 10px;
+  box-shadow: var(--shadow-xs);
+}
+.signal-block .signal-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+}
+.signal-block .signal-dot { width: 8px; height: 8px; border-radius: var(--radius-full); flex-shrink: 0; }
+.signal-block .signal-rule { font-size: 13px; font-weight: 600; color: var(--ink); }
+.signal-block .signal-data { font-size: 11px; color: var(--ink-tertiary); margin-bottom: 6px; }
+.signal-block .signal-trace {
+  font-size: 12px; color: var(--ink-secondary);
+  padding: 8px 12px; background: rgba(0,0,0,0.02); border-radius: var(--radius-8);
+  line-height: 1.5;
+}
+
+/* ===== Per-Tube Trend Card ===== */
+.tube-trend-card {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 18px 20px; margin-bottom: 12px;
+  box-shadow: var(--shadow-xs);
+}
+.tube-trend-card .tt-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+}
+.tube-trend-card .tt-num {
+  width: 24px; height: 24px; border-radius: var(--radius-full);
+  background: var(--brand); color: #fff; font-size: 12px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.tube-trend-card .tt-title { font-size: 14px; font-weight: 600; color: var(--ink); }
+.tube-trend-card .tt-trend { margin-left: auto; font-size: 12px; font-weight: 600; }
+.tt-trend.down { color: var(--accent); }
+.tt-trend.up { color: var(--caution); }
+
+/* ===== Mini Bar Chart ===== */
+.mini-chart { display: flex; align-items: flex-end; gap: 6px; height: 60px; padding: 4px 0; }
+.mini-chart .bar-col {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.mini-chart .bar {
+  width: 100%; border-radius: 4px 4px 2px 2px;
+  transition: height 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.mini-chart .bar.good { background: var(--brand); }
+.mini-chart .bar.caution { background: var(--caution); }
+.mini-chart .bar.danger { background: var(--danger); }
+.mini-chart .bar-label { font-size: 10px; color: var(--ink-tertiary); font-family: var(--font-mono); }
+
+/* ===== Color Timeline ===== */
+.color-timeline { display: flex; gap: 6px; margin-bottom: 10px; }
+.color-timeline .ct-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1;
+}
+.color-timeline .ct-dot {
+  width: 16px; height: 16px; border-radius: var(--radius-full);
+}
+.color-timeline .ct-label { font-size: 10px; color: var(--ink-tertiary); font-family: var(--font-mono); }
+
+/* ===== Photo Grid ===== */
+.photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.photo-card {
+  aspect-ratio: 1; background: var(--brand-soft);
+  border-radius: var(--radius-12); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: var(--muted); cursor: pointer; overflow: hidden;
+}
+.photo-card img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ===== Contact Task Card ===== */
+.task-card {
+  background: var(--surface); border: none; border-radius: var(--radius-16);
+  padding: 14px 16px; margin-bottom: 8px;
+  box-shadow: var(--shadow-xs);
+}
+.task-card .task-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.task-card .task-status {
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 600;
+}
+.task-status.done { background: var(--brand-soft); color: var(--accent); }
+.task-status.active-task { background: var(--caution-soft); color: var(--caution); }
+.task-card .task-note { font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+.task-card .task-meta { font-size: 11px; color: var(--ink-tertiary); margin-top: 6px; }
+
+/* ===== Assessment Summary Box ===== */
+.assessment-box {
+  padding: 16px 20px; border-radius: var(--radius-24); margin-bottom: 14px;
+  font-size: 13px; line-height: 1.65; border: none;
+}
+.assessment-box.green {
+  background: rgba(46,139,87,0.06); border: none; color: var(--success);
+}
+.assessment-box.yellow {
+  background: var(--caution-soft); border: none; color: var(--caution);
+}
+.assessment-box.red {
+  background: var(--danger-soft); border: none; color: var(--danger);
+}
+.assessment-box .assess-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; font-family: var(--font-display); }
+
+/* ===== Detail Content Layout ===== */
+.detail-section { margin-top: 20px; }
+.detail-section h3 {
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.detail-section h3 .section-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+/* ===== Metric Row ===== */
+.metric-row { display: flex; gap: 8px; }
+.metric-pill {
+  flex: 1; background: rgba(0,0,0,0.02); border: none;
+  border-radius: var(--radius-16); padding: 14px; text-align: center;
+  transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.metric-pill .mp-label { font-size: 11px; color: var(--ink-tertiary); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+.metric-pill .mp-value { font-size: 18px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.metric-pill .mp-trend { font-size: 11px; margin-top: 2px; }
+
+/* ===== Divider ===== */
+.divider-h { height: 1px; background: rgba(0,0,0,0.04); margin: 20px 0; }
+
+/* ===== Data Dashboard ===== */
+.stats-overview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 20px; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: var(--shadow-xs);
+}
+.stat-card .sc-label { font-size: 11px; color: var(--ink-tertiary); text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; }
+.stat-card .sc-value { font-size: 32px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; font-family: var(--font-display); letter-spacing: -0.02em; }
+.stat-card .sc-sub { font-size: 12px; }
+.sc-sub.up { color: var(--caution); }
+.sc-sub.down { color: var(--accent); }
+.sc-sub.safe { color: var(--accent); }
+.sc-sub.warn { color: var(--caution); }
+
+.dashboard-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.dashboard-panel {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 20px; flex: 1; box-shadow: var(--shadow-xs);
+}
+.dashboard-panel h4 { font-size: 14px; font-weight: 600; color: var(--ink); font-family: var(--font-display); letter-spacing: -0.01em; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* Risk Distribution */
+.risk-bars { display: flex; flex-direction: column; gap: 8px; }
+.risk-bar-item { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.risk-bar-item .risk-color { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+.risk-bar-item .risk-label { width: 40px; color: var(--ink-tertiary); flex-shrink: 0; font-size: 12px; }
+.risk-bar-item .risk-track {
+  flex: 1; height: 8px; background: var(--brand-soft); border-radius: 4px; overflow: hidden;
+}
+.risk-bar-item .risk-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+.risk-fill.red { background: var(--danger); }
+.risk-fill.yellow { background: var(--caution); }
+.risk-fill.green { background: var(--brand); }
+.risk-bar-item .risk-count { font-weight: 600; color: var(--ink); min-width: 24px; text-align: right; font-family: var(--font-mono); font-size: 12px; }
+
+/* Trend List */
+.trend-list { display: flex; flex-direction: column; gap: 8px; }
+.trend-item {
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+  padding: 10px 12px; border-radius: var(--radius-12); background: rgba(0,0,0,0.02);
+  transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.trend-item .ti-dot { width: 8px; height: 8px; border-radius: var(--radius-full); flex-shrink: 0; }
+.trend-item .ti-name { flex: 1; color: var(--ink); font-weight: 500; }
+.trend-item .ti-change { font-weight: 600; font-family: var(--font-mono); font-size: 12px; }
+.trend-item .ti-date { font-size: 11px; color: var(--ink-tertiary); font-family: var(--font-mono); }
+
+/* Cohort Summary Table */
+.cohort-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cohort-table th {
+  background: transparent; padding: 10px 14px; text-align: left;
+  font-weight: 600; color: var(--ink-tertiary); font-size: 11px;
+  border-bottom: 1px solid rgba(0,0,0,0.04); text-transform: uppercase; letter-spacing: 0.04em;
+}
+.cohort-table td {
+  padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,0.04);
+  color: var(--ink);
+}
+.cohort-table tr:hover td { background: rgba(0,0,0,0.015); }
+.cohort-table .badge-sm {
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 600;
+}
+
+/* ===== Record History Table ===== */
+.record-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.record-table th {
+  background: rgba(0,0,0,0.015); padding: 10px 12px; text-align: left;
+  font-weight: 600; color: var(--ink-tertiary); font-size: 10px;
+  border-bottom: 1px solid rgba(0,0,0,0.04); white-space: nowrap;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.record-table td {
+  padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.04);
+  color: var(--ink); white-space: nowrap;
+}
+.record-table tr:hover td { background: rgba(0,0,0,0.015); }
+.record-table .vol-cell { font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.record-table .color-cell {
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.record-table .color-cell .mini-dot {
+  width: 8px; height: 8px; border-radius: var(--radius-full); flex-shrink: 0;
+}
+.record-table .gap-row td {
+  background: var(--caution-soft); color: var(--caution); font-size: 11px; text-align: center; font-style: italic;
+}
+
+/* ===== LLM Assistant Panel ===== */
+.llm-panel {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  margin-bottom: 16px; overflow: hidden; box-shadow: var(--shadow-xs);
+}
+.llm-panel-header {
+  background: linear-gradient(160deg, #176B52, #0F4D3A);
+  color: #fff; padding: 14px 20px; display: flex; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 600; font-family: var(--font-display); letter-spacing: -0.01em;
+}
+.llm-panel-header .llm-icon { font-size: 18px; }
+.llm-panel-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.llm-insight {
+  padding: 14px 16px; border-radius: var(--radius-16); font-size: 13px; line-height: 1.55;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.llm-insight.red { background: var(--danger-soft); border-left: 3px solid var(--danger); color: var(--danger); }
+.llm-insight.yellow { background: var(--caution-soft); border-left: 3px solid var(--caution); color: var(--caution); }
+.llm-insight.green { background: var(--brand-soft); border-left: 3px solid var(--brand); color: var(--accent); }
+.llm-insight .llm-bullet { font-size: 16px; flex-shrink: 0; }
+.llm-insight .llm-text { flex: 1; }
+.llm-insight .llm-tag {
+  font-size: 10px; padding: 2px 6px; border-radius: var(--radius-full);
+  background: rgba(0,0,0,0.08); flex-shrink: 0; font-weight: 600;
+}
+.llm-footer {
+  display: flex; align-items: center; gap: 8px; padding: 10px 16px;
+  border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+}
+.llm-footer .llm-model { margin-left: auto; color: var(--accent); font-weight: 500; }
+
+/* ===== Work Reminder Cards ===== */
+.reminder-grid { display: flex; flex-direction: column; gap: 8px; }
+.reminder-card {
+  padding: 16px 20px; border-radius: var(--radius-24); border: none;
+  background: var(--surface); display: flex; gap: 14px; align-items: flex-start;
+  box-shadow: var(--shadow-xs); transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.reminder-card .rm-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-16);
+  display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+}
+.rm-icon.urgent { background: var(--danger-soft); }
+.rm-icon.follow { background: var(--caution-soft); }
+.rm-icon.routine { background: var(--brand-soft); }
+.reminder-card .rm-body { flex: 1; }
+.reminder-card .rm-title { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.reminder-card .rm-desc { font-size: 13px; color: var(--ink-secondary); line-height: 1.5; }
+.reminder-card .rm-meta { font-size: 11px; color: var(--ink-tertiary); margin-top: 6px; display: flex; gap: 16px; }
+.reminder-card .rm-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.reminder-card .rm-btn {
+  padding: 8px 18px; border-radius: var(--radius-12); font-size: 12px; font-weight: 590;
+  cursor: pointer; font-family: var(--font-stack); border: none;
+  transition: all 0.15s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ===== Enhanced Analytics Styles ===== */
+.analytics-section-title {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin: 20px 0 12px; display: flex; align-items: center; gap: 8px;
+}
+.analytics-section-title:first-child { margin-top: 0; }
+.analytics-section-title .section-icon { font-size: 16px; }
+
+/* Time range buttons */
+.time-range-btn {
+  padding: 5px 14px; border-radius: var(--radius-full); font-size: 12px;
+  font-weight: 500; cursor: pointer; font-family: var(--font-stack);
+  border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+  transition: all 0.2s;
+}
+.time-range-btn.active {
+  background: var(--brand); color: #fff; border-color: var(--brand); font-weight: 600;
+}
+.time-range-btn:hover:not(.active) { border-color: var(--brand); color: var(--brand); }
+
+/* Summary Stats Row */
+.analytics-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+.analytics-stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-12); padding: 14px;
+  display: flex; flex-direction: column; gap: 4px; position: relative; overflow: hidden;
+}
+.analytics-stat-card .asc-label { font-size: 12px; color: var(--muted); }
+.analytics-stat-card .asc-value { font-size: 26px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.analytics-stat-card .asc-change { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.asc-change.up { color: var(--caution); }
+.asc-change.down { color: var(--accent); }
+.asc-change.neutral { color: var(--muted); }
+.analytics-stat-card::after {
+  content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+}
+.analytics-stat-card.accent-line::after { background: var(--accent); }
+.analytics-stat-card.caution-line::after { background: var(--caution); }
+.analytics-stat-card.danger-line::after { background: var(--danger); }
+.analytics-stat-card.brand-line::after { background: var(--brand); }
+
+/* Two-column row */
+.analytics-row { display: flex; gap: 16px; margin-bottom: 16px; }
+.analytics-half {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-12); padding: 16px; flex: 1; min-width: 0;
+}
+.analytics-half h4 { font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+
+/* Alert Trend Chart */
+.alert-trend-chart { display: flex; align-items: flex-end; gap: 8px; height: 120px; padding: 8px 0; }
+.alert-trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.alert-trend-bar-group { display: flex; gap: 3px; align-items: flex-end; height: 100px; width: 100%; justify-content: center; }
+.alert-trend-bar {
+  width: 14px; border-radius: 3px 3px 0 0; transition: height 0.4s;
+}
+.alert-trend-bar.red-bar { background: var(--danger); }
+.alert-trend-bar.yellow-bar { background: var(--caution); }
+.alert-trend-bar.green-bar { background: var(--brand); }
+.alert-trend-label { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.alert-trend-legend { display: flex; gap: 16px; margin-top: 8px; font-size: 11px; color: var(--muted); }
+.alert-trend-legend span { display: flex; align-items: center; gap: 4px; }
+.alert-trend-legend .lg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* Funnel Chart */
+.funnel-chart { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+.funnel-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 2px 0;
+}
+.funnel-item .fn-label { width: 80px; font-size: 13px; color: var(--muted); flex-shrink: 0; text-align: right; white-space: nowrap; font-weight: 500; }
+.funnel-item .fn-bar-wrap { flex: 1; height: 28px; position: relative; display: flex; align-items: center; }
+.funnel-item .fn-bar {
+  height: 100%; border-radius: var(--radius-8); transition: width 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.funnel-item .fn-count { font-size: 14px; font-weight: 600; color: var(--ink); margin-left: 8px; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; }
+.funnel-item .fn-pct { font-size: 12px; color: var(--muted); margin-left: 4px; min-width: 44px; text-align: right; }
+.fn-bar.fn1 { background: linear-gradient(90deg, #176B52, #1E8B6A); }
+.fn-bar.fn2 { background: linear-gradient(90deg, #2D8B6F, #3DA882); }
+.fn-bar.fn3 { background: linear-gradient(90deg, #5EBB92, #7DCCA8); }
+.fn-bar.fn4 { background: linear-gradient(90deg, #8FCCB3, #B5DDCA); color: var(--ink); }
+.fn-bar.fn5 { background: linear-gradient(90deg, #C5E8D6, #D8F0E2); color: var(--ink); }
+
+/* Distribution Pie (CSS-only) */
+.distribution-row { display: flex; gap: 16px; }
+.distribution-pie-wrap { display: flex; align-items: center; gap: 16px; }
+.distribution-pie {
+  width: 100px; height: 100px; border-radius: 50%; flex-shrink: 0;
+  background: conic-gradient(
+    var(--brand) 0deg 144deg,
+    var(--caution) 144deg 216deg,
+    var(--highlight) 216deg 288deg,
+    var(--accent) 288deg 324deg,
+    #6C5CE7 324deg 360deg
+  );
+}
+.distribution-legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.distribution-legend .dl-item { display: flex; align-items: center; gap: 6px; }
+.distribution-legend .dl-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.distribution-legend .dl-label { color: var(--ink); }
+.distribution-legend .dl-pct { color: var(--muted); margin-left: 4px; }
+
+/* Top 10 Compliance */
+.compliance-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.compliance-table th {
+  background: var(--canvas); padding: 8px 10px; text-align: left;
+  font-weight: 600; color: var(--muted); font-size: 11px; border-bottom: 1px solid var(--border);
+}
+.compliance-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--ink); }
+.compliance-table .compliance-bar-bg { height: 6px; background: var(--brand-soft); border-radius: 3px; width: 80px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+.compliance-table .compliance-bar-fill { height: 100%; border-radius: 3px; }
+.compliance-table .compliance-bar-fill.high { background: var(--accent); }
+.compliance-table .compliance-bar-fill.mid { background: var(--caution); }
+.compliance-table .compliance-bar-fill.low { background: var(--danger); }
+.compliance-table .rank-badge {
+  font-size: 11px; padding: 2px 8px; border-radius: var(--radius-full); font-weight: 600;
+}
+.rank-badge.top { background: var(--brand-soft); color: var(--accent); }
+.rank-badge.bottom { background: var(--danger-soft); color: var(--danger); }
+
+/* Diff Comparison Table */
+.diff-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.diff-table th {
+  background: var(--canvas); padding: 8px 10px; text-align: left;
+  font-weight: 600; color: var(--muted); font-size: 11px; border-bottom: 1px solid var(--border);
+}
+.diff-table td { padding: 8px 10px; border-bottom: 1px solid var(--border); color: var(--ink); }
+.diff-table .diff-positive { color: var(--accent); font-weight: 600; }
+.diff-table .diff-negative { color: var(--danger); font-weight: 600; }
+.diff-table .diff-neutral { color: var(--muted); }
+
+/* Spacer */
+.analytics-spacer { height: 8px; }
+
+/* ===== Modal Overlay ===== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 500; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.modal-card {
+  background: #fff; border-radius: 16px; padding: 28px 24px 20px;
+  width: 400px; max-width: 90vw; box-shadow: var(--shadow-sheet);
+  transform: scale(0.92); transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.modal-overlay.show .modal-card { transform: scale(1); }
+.modal-card .modal-icon {
+  width: 48px; height: 48px; border-radius: 12px; margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.modal-card .modal-icon.danger { background: rgba(211,47,47,0.08); color: var(--danger); }
+.modal-card .modal-title { font-size: 17px; font-weight: 700; color: var(--ink); text-align: center; margin-bottom: 8px; }
+.modal-card .modal-desc { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.6; margin-bottom: 20px; }
+.modal-card .modal-desc strong { color: var(--ink); }
+.modal-card .modal-actions { display: flex; gap: 10px; }
+.modal-card .modal-actions button {
+  flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer; font-family: var(--font); transition: all 0.15s;
+}
+.modal-card .btn-cancel { background: var(--surface); color: var(--muted); }
+.modal-card .btn-cancel:hover { background: #e8e8e8; }
+.modal-card .btn-danger { background: var(--danger); color: #fff; }
+.modal-card .btn-danger:hover { opacity: 0.85; }
+
+/* ===== Auth Records Section ===== */
+.auth-records-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.auth-records-table th {
+  text-align: left; padding: 6px 8px; color: var(--muted); font-weight: 500;
+  font-size: 11px; border-bottom: 1px solid var(--border);
+}
+.auth-records-table td {
+  padding: 7px 8px; color: var(--ink); border-bottom: 1px solid rgba(0,0,0,0.04);
+  vertical-align: middle;
+}
+.auth-records-table .auth-type {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border-radius: 100px; font-size: 11px; font-weight: 500;
+}
+.auth-records-table .auth-type.wechat { background: rgba(46,125,50,0.08); color: var(--accent); }
+.auth-records-table .auth-type.privacy { background: rgba(33,150,243,0.08); color: #2196F3; }
+.auth-records-table .auth-type.phone { background: rgba(255,152,0,0.08); color: #FF9800; }
+.auth-records-table .auth-status {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 11px;
+}
+.auth-records-table .auth-status.granted { color: var(--accent); }
+.auth-records-table .auth-status.revoked { color: var(--muted); }
+
+/* Stats Cards in analytics view (compact 4-col) */
+.stats-cards-analytics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stats-card-analytics {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-12); padding: 14px; display: flex; flex-direction: column; gap: 2px;
+}
+.stats-card-analytics .sca-label { font-size: 12px; color: var(--muted); }
+.stats-card-analytics .sca-value { font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stats-card-analytics .sca-sub { font-size: 11px; }
+
+/* ===== 带管出院天数指标 ===== */
+.discharge-days-highlight {
+  background: linear-gradient(135deg, var(--accent-soft), rgba(94,187,146,0.12));
+  border: 1px solid rgba(23,107,82,0.1);
+  border-radius: var(--radius-20);
+  padding: 16px 20px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 16px;
+}
+.discharge-days-highlight .ddh-icon {
+  width: 48px; height: 48px; border-radius: var(--radius-16);
+  background: linear-gradient(135deg, var(--accent), var(--brand));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; color: #fff; flex-shrink: 0;
+}
+.discharge-days-highlight .ddh-info { flex: 1; }
+.discharge-days-highlight .ddh-label { font-size: 12px; color: var(--ink-tertiary); font-weight: 500; }
+.discharge-days-highlight .ddh-value {
+  font-size: 36px; font-weight: 700; color: var(--accent);
+  font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.1;
+}
+.discharge-days-highlight .ddh-sub { font-size: 12px; color: var(--ink-secondary); margin-top: 2px; }
+.discharge-days-highlight .ddh-meta {
+  text-align: right; flex-shrink: 0;
+}
+.discharge-days-highlight .ddh-meta .meta-row {
+  font-size: 12px; color: var(--ink-tertiary); display: flex; gap: 12px; justify-content: flex-end;
+}
+.discharge-days-highlight .ddh-meta .meta-row .meta-item {
+  display: flex; flex-direction: column; align-items: center;
+}
+.discharge-days-highlight .ddh-meta .meta-item .meta-val {
+  font-size: 18px; font-weight: 700; color: var(--ink); font-family: var(--font-mono);
+}
+.discharge-days-highlight .ddh-meta .meta-item .meta-lbl {
+  font-size: 10px; color: var(--ink-tertiary);
+}
+
+/* ===== 结构化 LLM 总结 ===== */
+.summary-structured {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 20px; margin-bottom: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.summary-structured .ss-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  font-family: var(--font-display); letter-spacing: -0.01em;
+}
+.summary-structured .ss-header .ss-badge {
+  font-size: 10px; padding: 2px 8px; border-radius: var(--radius-full);
+  background: linear-gradient(135deg, rgba(23,107,82,0.1), rgba(94,187,146,0.15));
+  color: var(--accent); font-weight: 600;
+}
+.summary-structured .ss-section {
+  margin-bottom: 12px; padding: 12px 14px;
+  border-radius: var(--radius-14); border-left: 3px solid transparent;
+}
+.summary-structured .ss-section:last-child { margin-bottom: 0; }
+.summary-structured .ss-section.status {
+  background: rgba(23,107,82,0.04); border-left-color: var(--accent);
+}
+.summary-structured .ss-section.alert {
+  background: var(--caution-soft); border-left-color: var(--caution);
+}
+.summary-structured .ss-section.danger {
+  background: var(--danger-soft); border-left-color: var(--danger);
+}
+.summary-structured .ss-section .ss-label {
+  font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.04em; margin-bottom: 6px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ss-section.status .ss-label { color: var(--accent); }
+.ss-section.alert .ss-label { color: var(--caution); }
+.ss-section.danger .ss-label { color: var(--danger); }
+.summary-structured .ss-section .ss-text {
+  font-size: 13px; line-height: 1.65; color: var(--ink-secondary);
+}
+
+/* ===== 画像增强卡片 ===== */
+.profile-enhanced {
+  background: var(--surface); border: none; border-radius: var(--radius-24);
+  padding: 20px; margin-bottom: 14px;
+  box-shadow: var(--shadow-xs);
+}
+.profile-enhanced .pe-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 16px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  font-family: var(--font-display); letter-spacing: -0.01em;
+}
+.profile-enhanced .pe-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+}
+.profile-enhanced .pe-item {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 14px; border-radius: var(--radius-12);
+  background: rgba(0,0,0,0.02);
+}
+.profile-enhanced .pe-item .pe-label {
+  font-size: 11px; color: var(--ink-tertiary); font-weight: 500;
+}
+.profile-enhanced .pe-item .pe-value {
+  font-size: 14px; font-weight: 600; color: var(--ink);
+}
+.profile-enhanced .pe-item .pe-sub {
+  font-size: 11px; color: var(--ink-tertiary);
+}
+.profile-enhanced .pe-item.full-row { grid-column: 1 / -1; }
+.profile-enhanced .pe-tubes {
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.profile-enhanced .pe-tube-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-full);
+  background: var(--accent-soft); color: var(--accent); font-weight: 500;
+}
+.profile-enhanced .pe-team {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.profile-enhanced .pe-team-tag {
+  font-size: 11px; padding: 3px 10px; border-radius: var(--radius-full);
+  background: rgba(0,0,0,0.03); color: var(--ink-secondary); font-weight: 500;
+}
+
+/* ===== 竖屏适配病情记录表格 ===== */
+.portrait-table-wrap {
+  border: 1px solid var(--border); border-radius: var(--radius-12);
+  overflow: hidden; margin-bottom: 14px;
+}
+.portrait-table-wrap .table-scroll {
+  max-height: 360px; overflow-y: auto; overflow-x: auto;
+}
+.portrait-table-wrap .table-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.portrait-table-wrap .table-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+.portrait-table {
+  width: 100%; min-width: 700px; border-collapse: collapse; font-size: 12px;
+}
+.portrait-table thead { position: sticky; top: 0; z-index: 10; }
+.portrait-table th {
+  background: rgba(0,0,0,0.03); padding: 8px 10px; text-align: left;
+  font-weight: 600; color: var(--ink-tertiary); font-size: 10px;
+  border-bottom: 1px solid rgba(0,0,0,0.04); white-space: nowrap;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+.portrait-table td {
+  padding: 8px 10px; border-bottom: 1px solid rgba(0,0,0,0.04);
+  color: var(--ink); white-space: nowrap;
+}
+.portrait-table tbody tr:hover td { background: rgba(0,0,0,0.015); }
+.portrait-table .vol-cell {
+  font-weight: 600; font-variant-numeric: tabular-nums; font-family: var(--font-mono);
+}
+.portrait-table .color-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 4px; vertical-align: middle;
+}
+.portrait-table .gap-row td {
+  background: var(--caution-soft); color: var(--caution); font-size: 10px;
+  text-align: center; font-style: italic; padding: 4px 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- ========== DESKTOP FRAME ========== -->
+<div class="desktop">
+
+  <!-- Left Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">胰</div>
+      <div class="logo-text">
+        <h3>小胰宝·带管护理君</h3>
+        <div class="sub">医护随访端 v1.0</div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">患者管理</div>
+      <button class="nav-item active" id="nav-inbox" onclick="switchNav('inbox')">
+        <span class="nav-icon">📥</span>随访 Inbox
+        <span class="nav-badge red">2</span>
+      </button>
+      <button class="nav-item" id="nav-all-patients" onclick="switchNav('all-patients')">
+        <span class="nav-icon">👥</span>全部患者
+        <span class="nav-badge green">48</span>
+      </button>
+      <button class="nav-item" id="nav-analytics" onclick="switchNav('analytics')">
+        <span class="nav-icon">📊</span>数据分析
+      </button>
+
+      <div class="nav-section">任务</div>
+      <button class="nav-item" id="nav-tasks" onclick="switchNav('tasks')">
+        <span class="nav-icon">📝</span>联系任务
+        <span class="nav-badge yellow">5</span>
+      </button>
+      <button class="nav-item" id="nav-reminders" onclick="switchNav('reminders')">
+        <span class="nav-icon">🤖</span>工作提醒
+        <span class="nav-badge yellow">3</span>
+      </button>
+
+      <div class="nav-section">系统</div>
+      <button class="nav-item" id="nav-rules" onclick="switchNav('rules')">
+        <span class="nav-icon">⚙️</span>评估规则
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="switchNav('settings')">
+        <span class="nav-icon">🔧</span>设置
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-avatar">李</div>
+      <div class="user-info">
+        <div class="user-name">李护士</div>
+        <div class="user-role">肝胆胰脾外科 · 随访护士</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Main Header -->
+    <div class="main-header" id="main-header">
+      <span class="page-title">随访 Inbox</span>
+      <input class="search-input" type="text" placeholder="搜索患者姓名..." id="search-input" oninput="searchPatients()">
+      <button class="header-action" onclick="alert('今日摘要\n\n• 新报警：2 条\n• 待联系：3 位\n• 今日已记录：5/8 位\n• 关注重点：张*明、周*华')">📅 今天</button>
+      <button class="header-action" onclick="alert('数据导出\n\n支持导出格式：\n• Excel (.xlsx)\n• PDF 报告\n\n选择患者范围和日期后即可导出。\n（M1B 阶段接入实际功能）')">📥 导出</button>
+    </div>
+
+    <!-- Main Body -->
+    <div class="main-body" id="main-body">
+
+      <!-- ===== INBOX VIEW ===== -->
+      <div class="inbox-panel" id="inbox-panel">
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all" onclick="filterAlerts('all', this)">
+            全部 <span class="count">8</span>
+          </button>
+          <button class="filter-tab" data-filter="red" onclick="filterAlerts('red', this)">
+            🔴 红色 <span class="count">2</span>
+          </button>
+          <button class="filter-tab" data-filter="yellow" onclick="filterAlerts('yellow', this)">
+            🟡 黄色 <span class="count">3</span>
+          </button>
+          <button class="filter-tab" data-filter="green" onclick="filterAlerts('green', this)">
+            🟢 绿色 <span class="count">3</span>
+          </button>
+        </div>
+        <div class="inbox-list" id="inbox-list">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+
+      <!-- Patient Detail Panel -->
+      <div class="detail-panel" id="detail-panel">
+        <div class="detail-empty">
+          <span class="empty-icon">📋</span>
+          <span class="empty-text">选择左侧患者查看详情</span>
+        </div>
+      </div>
+
+      <!-- All Patients View (hidden) -->
+      <div id="all-patients-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+        <div class="stats-overview" style="margin-bottom:16px;">
+          <div class="stats-card"><div class="stats-card-value">8</div><div class="stats-card-label">总患者数</div></div>
+          <div class="stats-card" style="border-top:3px solid var(--danger);"><div class="stats-card-value">2</div><div class="stats-card-label">🔴 红色预警</div></div>
+          <div class="stats-card" style="border-top:3px solid var(--caution);"><div class="stats-card-value">3</div><div class="stats-card-label">🟡 黄色关注</div></div>
+          <div class="stats-card" style="border-top:3px solid var(--accent);"><div class="stats-card-value">3</div><div class="stats-card-label">🟢 绿色正常</div></div>
+        </div>
+        <div class="dashboard-panel">
+          <div style="overflow-x:auto;">
+            <table class="cohort-table" id="all-patients-table">
+              <thead><tr><th>患者</th><th>诊断</th><th>管数</th><th>风险</th><th>末次记录</th><th>数据来源</th><th>操作</th></tr></thead>
+              <tbody id="all-patients-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tasks View (hidden) -->
+      <div id="tasks-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+        <div style="margin-bottom:12px;display:flex;gap:8px;">
+          <button class="filter-tab active" style="font-size:12px;padding:4px 12px;">全部 (5)</button>
+          <button class="filter-tab" style="font-size:12px;padding:4px 12px;">待处理 (3)</button>
+          <button class="filter-tab" style="font-size:12px;padding:4px 12px;">已完成 (2)</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="reminder-card" style="padding:12px 14px;">
+            <div class="rc-top"><span class="rc-badge urgent" style="font-size:10px;padding:1px 8px;">紧急</span><span style="font-size:13px;font-weight:600;">联系 张*明 — 管口红肿 + 引流液异常</span></div>
+            <div class="rc-desc" style="font-size:12px;">确认管口红肿是否加重，引流量是否持续升高，有无发热等全身症状</div>
+            <div class="rc-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">红色预警 · 待处理 · 2026-07-29</div>
+          </div>
+          <div class="reminder-card" style="padding:12px 14px;">
+            <div class="rc-top"><span class="rc-badge follow" style="font-size:10px;padding:1px 8px;">随访</span><span style="font-size:13px;font-weight:600;">本周随访 王*华 — 引流量持续偏高</span></div>
+            <div class="rc-desc" style="font-size:12px;">电话随访引流量趋势，鼓励坚持每日记录</div>
+            <div class="rc-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">黄色关注 · 待处理 · 本周</div>
+          </div>
+          <div class="reminder-card" style="padding:12px 14px;">
+            <div class="rc-top"><span class="rc-badge routine" style="font-size:10px;padding:1px 8px;">例行</span><span style="font-size:13px;font-weight:600;">拔管评估通知 — 李*芳 等 3 位患者</span></div>
+            <div class="rc-desc" style="font-size:12px;">连续多天引流量低于拔管阈值，可通知患者咨询主治医生</div>
+            <div class="rc-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">绿色 · 待处理 · 2026-07-29</div>
+          </div>
+          <div class="reminder-card" style="padding:12px 14px;opacity:0.7;">
+            <div class="rc-top"><span class="rc-badge routine" style="font-size:10px;padding:1px 8px;background:#e0e0e0;">已完成</span><span style="font-size:13px;font-weight:600;">电话联系 张*明 — 观察24小时引流量变化</span></div>
+            <div class="rc-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">已完成 · 李护士 · 2026-07-28</div>
+          </div>
+          <div class="reminder-card" style="padding:12px 14px;opacity:0.7;">
+            <div class="rc-top"><span class="rc-badge routine" style="font-size:10px;padding:1px 8px;background:#e0e0e0;">已完成</span><span style="font-size:13px;font-weight:600;">短信提醒 周*华 — 连续 2 天未记录</span></div>
+            <div class="rc-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">已完成 · 系统自动 · 2026-07-26</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rules View (hidden) -->
+      <div id="rules-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+        <div class="dashboard-panel" style="margin-bottom:12px;">
+          <h4>🔴 红色预警规则</h4>
+          <div style="font-size:13px;line-height:2;">
+            <div>• 引流量连续 2 天增幅 >50%</div>
+            <div>• 引流液颜色为暗红/血性/脓性</div>
+            <div>• 单日引流量 >300ml</div>
+            <div>• 管口出现脓性分泌物</div>
+            <div>• 体温持续 >38℃ 超过 24h</div>
+          </div>
+        </div>
+        <div class="dashboard-panel" style="margin-bottom:12px;">
+          <h4>🟡 黄色关注规则</h4>
+          <div style="font-size:13px;line-height:2;">
+            <div>• 日均引流量 >30ml（未达拔管阈值）</div>
+            <div>• 引流量连续 3 天呈上升趋势</div>
+            <div>• 引流液颜色浑浊但非血性</div>
+            <div>• 管口红肿/渗液（非脓性）</div>
+            <div>• 体温 37.5℃ ~ 38℃</div>
+            <div>• 连续 2 天未记录</div>
+          </div>
+        </div>
+        <div class="dashboard-panel">
+          <h4>🟢 绿色正常规则</h4>
+          <div style="font-size:13px;line-height:2;">
+            <div>• 日均引流量 <30ml 且持续下降</div>
+            <div>• 引流液颜色清亮/黄绿色</div>
+            <div>• 管口正常无明显异常</div>
+            <div>• 体温正常</div>
+            <div>• 无其他预警信号</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings View (hidden) -->
+      <div id="settings-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+        <div class="dashboard-panel" style="margin-bottom:12px;">
+          <h4>👤 账户设置</h4>
+          <div style="font-size:13px;line-height:2;">
+            <div>当前账号：李护士 · 肝胆胰脾外科</div>
+            <div>角色权限：随访护士（查看 / 联系 / 管理任务）</div>
+            <div style="margin-top:8px;"><button class="btn-sm btn-outline" onclick="alert('修改密码功能（M1B 阶段接入）')">修改密码</button></div>
+          </div>
+        </div>
+        <div class="dashboard-panel" style="margin-bottom:12px;">
+          <h4>🔔 通知设置</h4>
+          <div style="font-size:13px;line-height:2.2;">
+            <div><label><input type="checkbox" checked> 红色预警即时推送</label></div>
+            <div><label><input type="checkbox" checked> 黄色关注每日汇总</label></div>
+            <div><label><input type="checkbox" checked> 患者连续 2 天未记录提醒</label></div>
+            <div><label><input type="checkbox"> 拔管条件满足时通知</label></div>
+          </div>
+        </div>
+        <div class="dashboard-panel">
+          <h4>📋 系统信息</h4>
+          <div style="font-size:13px;line-height:2;color:var(--muted);">
+            <div>评估规则版本：v1.0.0</div>
+            <div>LLM 模型：DeepSeek-R1</div>
+            <div>数据更新时间：2026-07-29 08:31</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANALYTICS VIEW ===== -->
+      <div id="analytics-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+        <!-- Time Range Selector -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h3 style="font-size:17px;font-weight:700;color:var(--ink);">📊 数据运营分析</h3>
+          <div style="display:flex;gap:6px;">
+            <button class="time-range-btn active" data-range="week" onclick="switchAnalyticsRange('week',this)">本周</button>
+            <button class="time-range-btn" data-range="month" onclick="switchAnalyticsRange('month',this)">本月</button>
+            <button class="time-range-btn" data-range="quarter" onclick="switchAnalyticsRange('quarter',this)">本季度</button>
+          </div>
+        </div>
+
+        <!-- ① 统计分析：核心指标 -->
+        <div class="analytics-section-title"><span class="section-icon">📋</span> 统计分析</div>
+        <div class="stats-cards-analytics" id="analytics-stats-cards"></div>
+
+        <div class="analytics-row">
+          <!-- ② 预警分析：未来24小时趋势 -->
+          <div class="analytics-half">
+            <h4>🔔 预警分析 · 未来24小时处理量趋势</h4>
+            <div class="alert-trend-chart" id="alert-trend-chart"></div>
+            <div class="alert-trend-legend" id="alert-trend-legend"></div>
+          </div>
+          <!-- ③ 转化分析：各阶段分布漏斗 -->
+          <div class="analytics-half">
+            <h4>🔄 转化分析 · 患者阶段分布</h4>
+            <div class="funnel-chart" id="funnel-chart"></div>
+          </div>
+        </div>
+
+        <div class="analytics-row">
+          <!-- ④ 分布分析：护理阶段分布 -->
+          <div class="analytics-half">
+            <h4>📌 分布分析 · 护理阶段分布</h4>
+            <div class="distribution-row">
+              <div class="distribution-pie-wrap">
+                <div class="distribution-pie" id="distribution-pie"></div>
+                <div class="distribution-legend" id="distribution-legend"></div>
+              </div>
+            </div>
+          </div>
+          <!-- ⑤ Top-10 依从性分析 -->
+          <div class="analytics-half">
+            <h4>🏆 Top-10 依从性分析</h4>
+            <div style="max-height:240px;overflow-y:auto;" id="compliance-table-wrap">
+              <table class="compliance-table" id="compliance-table"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⑥ 差异分析：时间环比 -->
+        <div class="dashboard-panel" style="margin-top:0;">
+          <div class="analytics-section-title" style="margin-top:0;"><span class="section-icon">📈</span> 差异分析 · 时间环比</div>
+          <div style="overflow-x:auto;">
+            <table class="diff-table" id="diff-table"></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== REMINDERS VIEW ===== -->
+      <div id="reminders-view" style="display:none;flex:1;overflow-y:auto;padding:16px 20px;">
+
+        <!-- LLM Smart Insights -->
+        <div class="llm-panel" id="llm-panel">
+          <div class="llm-panel-header">
+            <span class="llm-icon">🧠</span>LLM 智能辅助 · 今日关注
+            <span style="margin-left:auto;font-size:12px;opacity:0.8;">2026-07-29</span>
+          </div>
+          <div class="llm-panel-body" id="llm-body">
+            <!-- Generated by JS -->
+          </div>
+          <div class="llm-footer">
+            <span>⚡ 基于记录规则引擎 + LLM 关联分析自动生成</span>
+            <span class="llm-model">DeepSeek-R1 · 仅供参考</span>
+          </div>
+        </div>
+
+        <!-- Work Reminders -->
+        <h4 style="font-size:15px;font-weight:600;margin-bottom:12px;">📌 工作提醒</h4>
+        <div class="reminder-grid" id="reminder-grid">
+          <!-- Generated by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== Patient Data =====
+const patients = [
+  {
+    id: 'p1', name: '张*明', diagnosis: '胰腺导管腺癌', attendingDoctor: '李教授',
+    surgeryType: 'Whipple 胰十二指肠切除术', assignedNurse: '李护士',
+    surgeryDate: '2026-07-15', dischargeDate: '2026-07-25', dataConfidence: 'confirmed',
+    level: 'red', status: 'pending',
+    llmSummary: '患者术后第14天，近两日引流量快速上升且颜色由黄绿色转为暗红色，管口红肿，存在吻合口漏或出血风险。建议优先联系患者，必要时安排急诊复查血常规与腹部超声。',
+    reason: '引流量骤变 >50% 连续 2 天 + 引流液颜色异常（淡红→暗红）',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-27 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 08:30',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-25 10:15', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-25 10:18', detail: '获取微信头像、昵称、手机号' },
+      { type: 'phone', label: '手机号绑定', status: 'granted', time: '2026-07-25 10:18', detail: '绑定手机 138****5678' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' },
+      { id: 2, type: '胆肠引流管', name: '胆肠引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.8, abdominalPain: '轻微', diet: '比平时少', bowel: '便秘', siteCondition: '红肿', tubes: [
+        { tubeId: 1, volume: 220, color: 'dark_red', isClear: false },
+        { tubeId: 2, volume: 85, color: 'brown', isClear: false }
+      ]},
+      { date: '2026-07-28', temp: 36.7, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '红肿', tubes: [
+        { tubeId: 1, volume: 185, color: 'light_red', isClear: false },
+        { tubeId: 2, volume: 70, color: 'brown', isClear: false }
+      ]},
+      { date: '2026-07-27', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 120, color: 'yellow_green', isClear: true },
+        { tubeId: 2, volume: 50, color: 'golden_yellow', isClear: true }
+      ]},
+      { date: '2026-07-26', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 115, color: 'yellow_green', isClear: true },
+        { tubeId: 2, volume: 48, color: 'golden_yellow', isClear: true }
+      ]},
+      { date: '2026-07-25', temp: 36.6, abdominalPain: '无', diet: '比平时少', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 130, color: 'yellow_green', isClear: true },
+        { tubeId: 2, volume: 55, color: 'golden_yellow', isClear: true }
+      ]},
+    ],
+    tasks: [
+      { date: '2026-07-29', status: 'active-task', note: '联系患者确认管口红肿情况，询问是否需要门诊复查', author: '李护士' },
+      { date: '2026-07-28', status: 'done', note: '电话联系患者，建议观察24小时引流量变化再决定', author: '李护士' }
+    ],
+    assessments: [
+      { level: 'red', rule: '引流量连续2天 >50% 增幅', dataRange: '2026-07-27~2026-07-29', desc: '管①引流量从 120ml → 185ml → 220ml，增幅 83%；管②从 50ml → 70ml → 85ml，增幅 70%' },
+      { level: 'red', rule: '引流液颜色异常（血性/脓性）', dataRange: '2026-07-29', desc: '管①颜色: 淡红→暗红; 管②颜色: 金黄色→褐色。均不澄清。' },
+      { level: 'yellow', rule: '体温 37.0~37.5℃', dataRange: '2026-07-29', desc: '体温 36.8℃，在正常范围内但呈上升趋势。' }
+    ]
+  },
+  {
+    id: 'p2', name: '王*华', diagnosis: '胰腺癌术后', attendingDoctor: '张教授',
+    surgeryType: '胰体尾切除术', assignedNurse: '王护士',
+    surgeryDate: '2026-07-10', dischargeDate: '2026-07-22', dataConfidence: 'confirmed',
+    level: 'yellow', status: 'assigned',
+    llmSummary: '患者术后第19天，引流液清亮但日均引流量仍高于100ml，尚未达到拔管参考线。整体趋势平稳，无感染征象，建议继续观察并鼓励每日规范记录。',
+    reason: '引流量持续偏高（>100ml/天），未达拔管阈值',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-25 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 08:00',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-24 09:30', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-24 09:32', detail: '获取微信头像、昵称、手机号' }
+    ],
+    tubes: [
+      { id: 1, type: '胰肠引流管', name: '胰肠吻合口引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 130, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-28', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 140, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-27', temp: 36.3, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 135, color: 'golden_yellow', isClear: true }
+      ]},
+      { date: '2026-07-26', temp: 36.6, abdominalPain: '无', diet: '比平时少', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 125, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-25', temp: 36.5, abdominalPain: '轻微', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 150, color: 'yellow_green', isClear: true }
+      ]},
+    ],
+    tasks: [],
+    assessments: [
+      { level: 'yellow', rule: '日均引流量 >30ml，未达拔管阈值', dataRange: '2026-07-25~2026-07-29', desc: '5日平均引流量 136ml，持续高于拔管参考线（<30ml/天×3天）' }
+    ]
+  },
+  {
+    id: 'p3', name: '李*芳', diagnosis: '胰腺导管腺癌', attendingDoctor: '李教授',
+    surgeryType: 'Whipple 胰十二指肠切除术', assignedNurse: '李护士',
+    surgeryDate: '2026-07-08', dischargeDate: '2026-07-20', dataConfidence: 'confirmed',
+    level: 'green', status: 'observing',
+    llmSummary: '患者恢复良好，近5日引流量持续低于30ml且颜色清亮清澈，体温与饮食正常，已接近拔管评估条件。建议联系主治医生安排门诊复诊评估。',
+    reason: '引流量持续降低，各项指标良好',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-25 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 07:00',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-23 14:20', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-23 14:22', detail: '获取微信头像、昵称、手机号' },
+      { type: 'phone', label: '手机号绑定', status: 'granted', time: '2026-07-23 14:22', detail: '绑定手机 139****1234' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 25, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-28', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 28, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-27', temp: 36.3, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 22, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-26', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 30, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-25', temp: 36.4, abdominalPain: '无', diet: '比平时少', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 35, color: 'golden_yellow', isClear: true }
+      ]},
+    ],
+    tasks: [],
+    assessments: [
+      { level: 'green', rule: '引流量持续降低，接近拔管阈值', dataRange: '2026-07-25~2026-07-29', desc: '连续5天引流量 <30ml（近3天平均 25ml），颜色清亮、清澈。诸维良好。' }
+    ]
+  },
+  {
+    id: 'p4', name: '陈*伟', diagnosis: '全胰切除术后', attendingDoctor: '张教授',
+    surgeryType: '全胰切除术', assignedNurse: '王护士',
+    surgeryDate: '2026-07-12', dischargeDate: '2026-07-24', dataConfidence: 'needs_confirmation',
+    level: 'red', status: 'pending',
+    llmSummary: '患者术后第17天，今日出现淀粉酶显著升高（1250 U/L），单管引流量超过300ml且为深绿色浑浊液，伴中度腹痛。需高度警惕胰漏或腹腔感染，建议尽快联系患者并安排急诊处理。',
+    reason: '引流液淀粉酶异常升高（>正常值3倍）+ 家属代记',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-29',
+    triggeredAt: '2026-07-29 09:15',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-26 16:40', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-26 16:42', detail: '获取微信头像、昵称（家属代操作）' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' },
+      { id: 2, type: '胆肠引流管', name: '胆肠引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 37.1, abdominalPain: '中度', diet: '明显减少', bowel: '未排便', siteCondition: '渗液', tubes: [
+        { tubeId: 1, volume: 310, color: 'dark_green', isClear: false },
+        { tubeId: 2, volume: 90, color: 'brown', isClear: false }
+      ], amylaseValue: 1250, amylaseDate: '2026-07-29' },
+    ],
+    tasks: [],
+    assessments: [
+      { level: 'red', rule: '引流液淀粉酶 > 正常值 3 倍', dataRange: '2026-07-29', desc: '淀粉酶检测值 1250 U/L，超过正常值3倍（参考范围 60-180 U/L）。' },
+      { level: 'red', rule: '引流量异常升高（>300ml）+ 颜色异常', dataRange: '2026-07-29', desc: '管①引流量 310ml，颜色为深绿色浑浊液；同时体温 37.1℃、腹痛中度。' },
+      { level: 'yellow', rule: '数据可信度标记：家属代记', dataRange: '2026-07-29', desc: '数据可信度标记为 needs_confirmation（家属代记），需患者本人确认关键指标。' }
+    ]
+  },
+  {
+    id: 'p5', name: '刘*丽', diagnosis: '胰腺导管腺癌', attendingDoctor: '李教授',
+    surgeryType: 'Whipple 胰十二指肠切除术', assignedNurse: '李护士',
+    surgeryDate: '2026-07-05', dischargeDate: '2026-07-18', dataConfidence: 'confirmed',
+    level: 'yellow', status: 'observing',
+    llmSummary: '患者术后第24天，管口红肿伴渗液已持续2天，引流液偶有不澄清。目前体温正常，需重点关注局部感染是否进展，建议随访并指导管口护理。',
+    reason: '管口反复红肿，引流液偶有轻微浑浊',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-27 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 07:30',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-22 11:05', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-22 11:08', detail: '获取微信头像、昵称、手机号' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.6, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '红肿,渗液', tubes: [
+        { tubeId: 1, volume: 70, color: 'brown', isClear: false }
+      ]},
+      { date: '2026-07-28', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '便秘', siteCondition: '红肿', tubes: [
+        { tubeId: 1, volume: 65, color: 'golden_yellow', isClear: true }
+      ]},
+      { date: '2026-07-27', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 60, color: 'yellow_green', isClear: true }
+      ]},
+    ],
+    tasks: [
+      { date: '2026-07-28', status: 'done', note: '建议管口每日更换敷料，保持清洁干燥', author: '李护士' }
+    ],
+    assessments: [
+      { level: 'yellow', rule: '管口持续红肿 >1天 + 新出现渗液', dataRange: '2026-07-28~2026-07-29', desc: '管口红肿已持续2天，今日新出现渗液。引流液颜色变深、不澄清。' }
+    ]
+  },
+  {
+    id: 'p6', name: '赵*军', diagnosis: '胰腺癌术后', attendingDoctor: '张教授',
+    surgeryType: '胰肠吻合术', assignedNurse: '王护士',
+    surgeryDate: '2026-07-18', dischargeDate: '2026-07-28', dataConfidence: 'confirmed',
+    level: 'green', status: 'observing',
+    llmSummary: '患者术后第11天，处于恢复早期，首次记录数据正常。引流液清亮、清澈，体温与腹痛均无异常。建议继续每日记录，观察后续趋势。',
+    reason: '术后初期稳定记录中，各项指标正常',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-29',
+    triggeredAt: '2026-07-29 07:00',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-28 08:30', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-28 08:32', detail: '获取微信头像、昵称、手机号' }
+    ],
+    tubes: [
+      { id: 1, type: '胰肠引流管', name: '胰肠吻合口引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.5, abdominalPain: '无', diet: '比平时少', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 95, color: 'yellow_green', isClear: true }
+      ]},
+    ],
+    tasks: [],
+    assessments: [
+      { level: 'green', rule: '新增患者，初始数据正常', dataRange: '2026-07-29', desc: '术后第11天，恢复期引流量 95ml 属正常范围，颜色清亮、清澈。' }
+    ]
+  },
+  {
+    id: 'p7', name: '黄*梅', diagnosis: '胰腺导管腺癌', attendingDoctor: '李教授',
+    surgeryType: 'Whipple 胰十二指肠切除术', assignedNurse: '李护士',
+    surgeryDate: '2026-07-01', dischargeDate: '2026-07-14', dataConfidence: 'confirmed',
+    level: 'green', status: 'observing',
+    llmSummary: '患者术后第28天，各项指标优秀，连续多日引流量低于10ml，已达到拔管参考标准。建议患者尽快咨询主治医生，由医生面诊后决定是否可以拔管。',
+    reason: '各项指标稳定，已达到拔管参考标准',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-25 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 07:00',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-14 15:30', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-14 15:32', detail: '获取微信头像、昵称、手机号' },
+      { type: 'phone', label: '手机号绑定', status: 'granted', time: '2026-07-14 15:32', detail: '绑定手机 137****9012' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 8, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-28', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 5, color: 'yellow_green', isClear: true }
+      ]},
+      { date: '2026-07-27', temp: 36.3, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 10, color: 'yellow_green', isClear: true }
+      ]},
+    ],
+    tasks: [],
+    assessments: [
+      { level: 'green', rule: '已达到拔管参考条件', dataRange: '2026-07-27~2026-07-29', desc: '连续3天引流量 <10ml，颜色清亮清澈，体温正常，无腹痛。可建议患者咨询主治医生拔管。' }
+    ]
+  },
+  {
+    id: 'p8', name: '孙*玲', diagnosis: '胰腺癌术后', attendingDoctor: '张教授',
+    surgeryType: '远端胰腺切除术', assignedNurse: '王护士',
+    surgeryDate: '2026-07-14', dischargeDate: '2026-07-26', dataConfidence: 'needs_confirmation',
+    level: 'yellow', status: 'assigned',
+    llmSummary: '患者术后第15天，7/28出现记录中断，7/29恢复记录但数据由家属代记，可信度待确认。当前引流量55ml，颜色黄绿清澈，建议联系患者核实缺失记录原因。',
+    reason: '记录中断 1 天（7/28），7/29 恢复但 data_confidence 待确认',
+    ruleVersion: 'v1.0.0', ruleDateRange: '2026-07-27 ~ 2026-07-29',
+    triggeredAt: '2026-07-29 06:00',
+    authRecords: [
+      { type: 'privacy', label: '数据隐私授权', status: 'granted', time: '2026-07-26 19:15', detail: '同意《用户协议》和《隐私政策》' },
+      { type: 'wechat', label: '微信一键授权', status: 'granted', time: '2026-07-26 19:18', detail: '获取微信头像、昵称（家属代操作）' }
+    ],
+    tubes: [
+      { id: 1, type: '腹腔引流管', name: '腹腔引流管' }
+    ],
+    records: [
+      { date: '2026-07-29', temp: 36.4, abdominalPain: '无', diet: '正常', bowel: '正常', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 55, color: 'golden_yellow', isClear: true }
+      ]},
+      { date: '2026-07-27', temp: 36.5, abdominalPain: '无', diet: '正常', bowel: '便秘', siteCondition: '正常', tubes: [
+        { tubeId: 1, volume: 65, color: 'yellow_green', isClear: true }
+      ]},
+    ],
+    tasks: [
+      { date: '2026-07-29', status: 'active-task', note: '确认7/28缺失记录原因，询问是否需要补记', author: '王护士' }
+    ],
+    assessments: [
+      { level: 'yellow', rule: '记录中断（缺失日期）+ data_confidence 待确认', dataRange: '2026-07-27~2026-07-29', desc: '7/28 无记录，7/28-7/29 连读性不足。需了解原因。' }
+    ]
+  }
+];
+
+// 引流液颜色枚举 (v2.0 — 颜色与性状分离)
+// 参考医学指南: 正常胆汁=金黄/黄绿/深绿, 感染=浑浊脓性, 出血=淡红/暗红/鲜红, 梗阻=陶土白, 乳糜=乳糜漏
+const colorMap = {
+  golden_yellow: '#F0D060',   // 金黄色 — 正常胆汁（进食后稀释）
+  yellow_green: '#C8D040',    // 黄绿色 — 正常胆汁（最常见）
+  dark_green: '#5B8C3E',      // 深绿/墨绿 — 正常胆汁（空腹浓缩）
+  brown: '#8B6914',           // 褐色 — 胆汁淤积/浓缩
+  light_red: '#E8A0A0',       // 淡红 — 少量出血（术后恢复期过渡）
+  dark_red: '#B23B2B',        // 暗红 — 陈旧性出血
+  bright_red: '#E74C3C',      // 鲜红 — 活动性出血（需警惕）
+  turbid_pus: '#C8A83C',      // 浑浊脓性 — 胆道感染
+  clay_white: '#D5CFC0',      // 陶土/灰白 — 胆道梗阻/肝功能受损
+  milky: '#F0E8D0'            // 乳糜 — 乳糜漏
+};
+const colorLabel = {
+  golden_yellow: '金黄色',
+  yellow_green: '黄绿色',
+  dark_green: '墨绿色',
+  brown: '褐色',
+  light_red: '淡红色',
+  dark_red: '暗红色',
+  bright_red: '鲜红色',
+  turbid_pus: '浑浊脓性',
+  clay_white: '陶土色',
+  milky: '乳糜'
+};
+const levelLabel = { red: '🔴 红色', yellow: '🟡 黄色', green: '🟢 绿色' };
+const statusLabel = { pending: '待处理', assigned: '已分配', observing: '稳定观察' };
+const painLabel = { '无': '无', '轻微': '轻微', '中度': '中度', '严重': '严重' };
+
+let activeFilter = 'all';
+let activePatientId = null;
+
+// ===== Init =====
+function init() {
+  renderAlertCards();
+}
+
+function renderAlertCards() {
+  const container = document.getElementById('inbox-list');
+  let list = patients;
+  if (activeFilter !== 'all') list = list.filter(p => p.level === activeFilter);
+
+  container.innerHTML = list.map(p => `
+    <div class="alert-card ${activePatientId === p.id ? 'active' : ''}" onclick="selectPatient('${p.id}')" id="card-${p.id}">
+      <div class="alert-top">
+        <span class="level-dot ${p.level}"></span>
+        <span class="patient-name">${p.name}</span>
+        <span class="alert-badge ${p.status}">${statusLabel[p.status]}</span>
+      </div>
+      <div class="alert-reason">${p.reason}</div>
+      <div class="alert-meta">
+        <span>规则 v${p.ruleVersion} · ${p.ruleDateRange}</span>
+        <span>${timeAgo(p.triggeredAt)}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function timeAgo(dateStr) {
+  const diff = Date.now() - new Date(`${dateStr.replace(' ', 'T')}:00`).getTime();
+  const hrs = Math.floor(diff / 3600000);
+  if (hrs < 1) return '刚刚';
+  if (hrs < 24) return `${hrs}小时前`;
+  return `${Math.floor(hrs/24)}天前`;
+}
+
+// ===== Patient Selection =====
+function selectPatient(patientId) {
+  // 如果从“全部患者”页点击，先跳转到 Inbox 视图，再展示详情
+  const allPatientsView = document.getElementById('all-patients-view');
+  if (allPatientsView && allPatientsView.style.display !== 'none') {
+    switchNav('inbox');
+  }
+
+  activePatientId = patientId;
+  renderAlertCards(); // Update active card highlight
+  renderPatientDetail(patientId);
+  // Ensure detail panel is visible
+  document.getElementById('detail-panel').style.display = '';
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+function renderPatientDetail(patientId) {
+  const p = patients.find(x => x.id === patientId);
+  if (!p) return;
+
+  const panel = document.getElementById('detail-panel');
+  const records = p.records;
+  const tubes = p.tubes;
+  const assessments = p.assessments.sort((a, b) => a.level === 'red' ? -1 : b.level === 'red' ? 1 : 0);
+  const tasks = p.tasks;
+
+  const latest = records[0];
+  const maxVolume = Math.max(...records.flatMap(r => r.tubes.map(t => t.volume || 0)));
+
+  // 计算带管出院天数（Demo 日期：2026-07-29）
+  const demoToday = new Date('2026-07-29');
+  const dischargeDate = new Date(p.dischargeDate);
+  const daysSinceDischarge = Math.floor((demoToday - dischargeDate) / (1000 * 60 * 60 * 24));
+  const totalRecords = records.length;
+  const missedDays = Math.max(0, daysSinceDischarge + 1 - totalRecords);
+
+  // 面诊建议 (后端可落为 consultation_advice 字段)
+  const consultationAdvice = (() => {
+    const hasRed = assessments.some(a => a.level === 'red');
+    const hasYellow = assessments.some(a => a.level === 'yellow');
+    if (hasRed) return { level: 'danger', text: '存在红色警示信号，建议尽早联系医生安排面诊复查，必要时急诊。' };
+    if (hasYellow) return { level: 'alert', text: '存在黄色关注信号，建议在 1 周内安排门诊复查，密切观察变化。' };
+    const weeksAgo = Math.floor(daysSinceDischarge / 7);
+    if (weeksAgo >= 2) return { level: 'alert', text: `已带管出院 ${daysSinceDischarge} 天，建议近期安排常规门诊复查，评估拔管条件。` };
+    return { level: 'status', text: '目前情况平稳，按常规随访计划进行，预计术后 4 周首次复查评估拔管。' };
+  })();
+
+  // 特殊预警项
+  const alertItems = assessments.filter(a => a.level === 'red' || a.level === 'yellow');
+
+  // Generate per-tube trend cards
+  const tubeTrendHtml = tubes.map((tube, i) => {
+    const tubeName = ['①', '②', '③'][i];
+    const history = records.map(r => {
+      const td = r.tubes.find(t => t.tubeId === tube.id);
+      return td ? { date: r.date, volume: td.volume, color: td.color, isClear: td.isClear } : null;
+    }).filter(Boolean);
+
+    let trendClass = '', trendLabel = '';
+    if (history.length >= 2) {
+      const diff = history[0].volume - history[history.length - 1].volume;
+      const pct = history[history.length-1].volume > 0 ? Math.round(diff / history[history.length-1].volume * 100) : 0;
+      if (diff < 0) { trendClass = 'down'; trendLabel = `↓ ${Math.abs(pct)}% (下降)`; }
+      else if (diff > 0) { trendClass = 'up'; trendLabel = `↑ ${pct}% (上升)`; }
+      else { trendClass = 'down'; trendLabel = '→ 平稳'; }
+    }
+
+    const barMax = maxVolume || 100;
+    const barHtml = history.slice(0, 5).reverse().map(h => {
+      const height = Math.max(8, (h.volume / barMax) * 100);
+      let cls = 'good';
+      if (h.volume > 200 || !h.isClear || h.color === 'turbid_pus' || h.color === 'bright_red') cls = 'danger';
+      else if (h.volume > 100 || h.color === 'brown' || h.color === 'dark_red') cls = 'caution';
+      return `
+        <div class="bar-col">
+          <div class="bar ${cls}" style="height:${height}%"></div>
+          <div class="bar-label">${h.date.slice(5)}</div>
+        </div>`;
+    }).join('');
+
+    const colorTimeline = history.slice(0, 5).reverse().map(h => `
+      <div class="ct-item">
+        <div class="ct-dot" style="background:${colorMap[h.color]}" title="${colorLabel[h.color]}"></div>
+      </div>
+    `).join('');
+
+    let amylaseHtml = '';
+    if (latest.amylaseValue) {
+      amylaseHtml = `<div class="mp-label" style="margin-top:8px;color:var(--caution);">引流液淀粉酶</div><div class="mp-value" style="color:var(--danger);">${latest.amylaseValue} U/L</div><div class="mp-trend" style="color:var(--danger);">⚠ 超过正常值3倍</div>`;
+    }
+
+    return `
+      <div class="tube-trend-card">
+        <div class="tt-header">
+          <span class="tt-num">${tubeName}</span>
+          <span class="tt-title">${tube.name}</span>
+          <span class="tt-trend ${trendClass}">${trendLabel}</span>
+        </div>
+        <div class="mini-chart">${barHtml}</div>
+        <div class="color-timeline">${colorTimeline}</div>
+        <div class="metric-row">
+          <div class="metric-pill">
+            <div class="mp-label">最新引流量</div>
+            <div class="mp-value">${history[0]?.volume || '—'} ml</div>
+          </div>
+          <div class="metric-pill">
+            <div class="mp-label">颜色 / 清澈</div>
+            <div class="mp-value" style="font-size:14px;">
+              <span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${colorMap[history[0]?.color]};vertical-align:middle;margin-right:4px;"></span>
+              ${colorLabel[history[0]?.color] || '—'} · ${history[0]?.isClear ? '清澈' : '不澄清'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const assessHtml = assessments.map(a => {
+    return `
+      <div class="signal-block">
+        <div class="signal-header">
+          <span class="signal-dot ${a.level}"></span>
+          <span class="signal-rule">${a.rule}</span>
+        </div>
+        <div class="signal-data">${a.dataRange}</div>
+        <div class="signal-trace">${a.desc}</div>
+      </div>
+    `;
+  }).join('');
+
+  const taskHtml = tasks.length > 0 ? tasks.map(t => `
+    <div class="task-card">
+      <div class="task-header">
+        <span style="font-size:13px;font-weight:600;">📝 联系任务</span>
+        <span class="task-status ${t.status}">${t.status === 'done' ? '已完成' : '进行中'}</span>
+        <span style="margin-left:auto;font-size:12px;color:var(--muted);">${t.author} · ${t.date}</span>
+      </div>
+      <div class="task-note">${t.note}</div>
+    </div>
+  `).join('') : '<div style="font-size:13px;color:var(--muted);padding:8px 0;">暂无联系记录</div>';
+
+  const photoHtml = latest && latest.siteCondition !== '正常' ? `
+    <div class="photo-grid">
+      <div class="photo-card"><span style="text-align:center;line-height:1.3;">管口照片<br>7/29</span></div>
+      <div class="photo-card"><span style="text-align:center;line-height:1.3;">管口照片<br>7/28</span></div>
+      <div class="photo-card"><span style="text-align:center;line-height:1.3;">管口照片<br>7/27</span></div>
+    </div>
+  ` : '<div style="font-size:13px;color:var(--muted);padding:8px 0;">暂无照片记录</div>';
+
+  const tubeTags = p.tubes.map(t => `<span class="tube-tag">${t.name}</span>`).join('');
+
+  // === 构建三大板块 ===
+
+  // 板块 1: 带管出院天数 — 突出指标
+  const daysHighlightHtml = `
+    <div class="discharge-days-highlight">
+      <div class="ddh-icon">📅</div>
+      <div class="ddh-info">
+        <div class="ddh-label">带管出院天数</div>
+        <div class="ddh-value">${daysSinceDischarge}<span style="font-size:18px;font-weight:500;"> 天</span></div>
+        <div class="ddh-sub">出院日期：${p.dischargeDate} · 记录 ${totalRecords}/${daysSinceDischarge + 1} 天${missedDays > 0 ? ` · 空缺 ${missedDays} 天` : ''}</div>
+      </div>
+      <div class="ddh-meta">
+        <div class="meta-row">
+          <div class="meta-item"><div class="meta-val">${daysSinceDischarge}</div><div class="meta-lbl">带管天数</div></div>
+          <div class="meta-item"><div class="meta-val">${p.tubes.length}</div><div class="meta-lbl">引流管数</div></div>
+          <div class="meta-item"><div class="meta-val">${totalRecords}</div><div class="meta-lbl">有效记录</div></div>
+        </div>
+      </div>
+    </div>`;
+
+  // 板块 1b: 用户画像
+  const profileHtml = `
+    <div class="profile-enhanced">
+      <div class="pe-header">👤 用户画像</div>
+      <div class="pe-grid">
+        <div class="pe-item">
+          <div class="pe-label">患者姓名</div>
+          <div class="pe-value">${p.name}</div>
+        </div>
+        <div class="pe-item">
+          <div class="pe-label">诊断</div>
+          <div class="pe-value">${p.diagnosis}</div>
+        </div>
+        <div class="pe-item">
+          <div class="pe-label">手术日期</div>
+          <div class="pe-value">${p.surgeryDate}</div>
+          <div class="pe-sub">术后 ${daysSinceDischarge + 10} 天</div>
+        </div>
+        <div class="pe-item">
+          <div class="pe-label">出院日期</div>
+          <div class="pe-value">${p.dischargeDate}</div>
+        </div>
+        <div class="pe-item">
+          <div class="pe-label">手术类型</div>
+          <div class="pe-value" style="font-size:12px;">${p.surgeryType || '—'}</div>
+        </div>
+        <div class="pe-item">
+          <div class="pe-label">数据可信度</div>
+          <div class="pe-value" style="color:${p.dataConfidence === 'needs_confirmation' ? 'var(--caution)' : 'var(--accent)'};">${p.dataConfidence === 'needs_confirmation' ? '⚠ 待确认' : '✓ 已核实'}</div>
+        </div>
+        <div class="pe-item full-row">
+          <div class="pe-label">照护团队</div>
+          <div class="pe-team">
+            <span class="pe-team-tag">👨‍⚕️ 主治：${p.attendingDoctor}</span>
+            <span class="pe-team-tag">👩‍⚕️ 护士：${p.assignedNurse || '—'}</span>
+          </div>
+        </div>
+        <div class="pe-item full-row">
+          <div class="pe-label">引流管（${p.tubes.length} 根）</div>
+          <div class="pe-tubes">${tubeTags}</div>
+        </div>
+      </div>
+    </div>`;
+
+  // 板块 2: 病情概要总结 (LLM)
+  const alertsHtml = alertItems.length > 0 ? alertItems.map(a => `
+    <div class="ss-section ${a.level === 'red' ? 'danger' : 'alert'}">
+      <div class="ss-label">${a.level === 'red' ? '🚨 红色预警' : '⚠️ 黄色关注'} — ${a.rule}</div>
+      <div class="ss-text">${a.desc}</div>
+    </div>
+  `).join('') : `
+    <div class="ss-section status">
+      <div class="ss-label">✅ 无预警信号</div>
+      <div class="ss-text">当前各项指标均在安全范围内，继续规范记录即可。</div>
+    </div>`;
+
+  const summaryHtml = `
+    <div class="summary-structured">
+      <div class="ss-header">
+        🤖 病情概要总结
+        <span class="ss-badge">AI 评估</span>
+      </div>
+      <div class="ss-section status">
+        <div class="ss-label">📋 带管与居家管理现状</div>
+        <div class="ss-text">${p.llmSummary || '暂无智能评估内容。'}</div>
+      </div>
+      <div class="ss-section ${consultationAdvice.level}">
+        <div class="ss-label">🏥 面诊建议</div>
+        <div class="ss-text">${consultationAdvice.text}</div>
+      </div>
+      ${alertsHtml}
+    </div>`;
+
+  // 板块 3: 病情记录表格 (竖屏适配)
+  const recordsTableHtml = renderPortraitRecordTable(records, tubes);
+
+  // 组装完整面板
+  panel.innerHTML = `
+    <div class="patient-info-bar">
+      <div>
+        <span class="pi-name">${p.name}</span>
+        <span class="pi-badge ${p.dataConfidence}">${p.dataConfidence === 'needs_confirmation' ? '⚠ 待确认' : '✓ 已核实'}</span>
+        <div class="pi-meta">${p.diagnosis} · 主诊：${p.attendingDoctor} · 手术 ${p.surgeryDate} · 出院 ${p.dischargeDate}</div>
+      </div>
+      <div class="pi-actions">
+        <button class="btn-sm btn-outline" onclick="showInbox()">← 返回 Inbox</button>
+        <button class="btn-sm btn-primary" onclick="createTask('${p.id}')">📝 创建联系任务</button>
+      </div>
+    </div>
+    <div class="detail-content">
+
+      <!-- ===== 板块 1: 用户画像 + 带管出院天数 ===== -->
+      ${daysHighlightHtml}
+      ${profileHtml}
+
+      <!-- ===== 板块 2: 病情概要总结 (LLM) ===== -->
+      ${summaryHtml}
+
+      <!-- Assessment Summary -->
+      <div class="assessment-box ${assessments.some(a => a.level === 'red') ? 'red' : assessments.some(a => a.level === 'yellow') ? 'yellow' : 'green'}">
+        <div class="assess-title">${levelLabel[assessments.some(a => a.level === 'red') ? 'red' : assessments.some(a => a.level === 'yellow') ? 'yellow' : 'green']} — 综合评估</div>
+        ${assessments.map(a => a.desc).join('<br>')}
+      </div>
+
+      <!-- Per-tube Trends -->
+      <div class="detail-section">
+        <h3>📊 引流管趋势（每管独立）</h3>
+        ${tubeTrendHtml}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- General Metrics -->
+      <div class="detail-section">
+        <h3>📋 通用指标</h3>
+        <div class="metric-row">
+          <div class="metric-pill">
+            <div class="mp-label">体温</div>
+            <div class="mp-value">${latest.temp} ℃</div>
+            <div class="mp-trend" style="color:${latest.temp >= 37.0 ? 'var(--caution)' : 'var(--accent)'};">${latest.temp >= 37.3 ? '⚠ 轻度发热' : latest.temp >= 37.0 ? '⚠ 临界值' : '✓ 正常'}</div>
+          </div>
+          <div class="metric-pill">
+            <div class="mp-label">腹痛</div>
+            <div class="mp-value" style="font-size:15px;">${latest.abdominalPain}</div>
+            <div class="mp-trend" style="color:${latest.abdominalPain === '中度' || latest.abdominalPain === '严重' ? 'var(--danger)' : 'var(--accent)'};">${latest.abdominalPain === '中度' || latest.abdominalPain === '严重' ? '⚠ 需关注' : '✓'}</div>
+          </div>
+          <div class="metric-pill">
+            <div class="mp-label">管口状况</div>
+            <div class="mp-value" style="font-size:14px;">${latest.siteCondition}</div>
+          </div>
+          <div class="metric-pill">
+            <div class="mp-label">进食 / 排便</div>
+            <div class="mp-value" style="font-size:14px;">${latest.diet} / ${latest.bowel}</div>
+          </div>
+        </div>
+        ${latest.amylaseValue ? `<div class="mp-label" style="margin-top:8px;color:var(--caution);">引流液淀粉酶</div><div class="mp-value" style="color:var(--danger);">${latest.amylaseValue} U/L</div><div class="mp-trend" style="color:var(--danger);">⚠ 超过正常值3倍</div>` : ''}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- Photos -->
+      <div class="detail-section">
+        <h3>📸 管口照片</h3>
+        ${photoHtml}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- Assessment Rules Detail -->
+      <div class="detail-section">
+        <h3>⚡ 评估信号明细 <span class="section-badge" style="color:${assessments.some(a => a.level === 'red') ? 'var(--danger)' : assessments.some(a => a.level === 'yellow') ? 'var(--caution)' : 'var(--accent)'};">可溯源</span></h3>
+        ${assessHtml}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- Follow-up Tasks -->
+      <div class="detail-section">
+        <h3>📋 随访记录</h3>
+        ${taskHtml}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- Auth Records -->
+      <div class="detail-section">
+        <h3>🔐 授权记录</h3>
+        ${renderAuthRecordsTable(p.authRecords)}
+      </div>
+
+      <div class="divider-h"></div>
+
+      <!-- Data Management -->
+      <div class="detail-section">
+        <h3>🗑️ 数据管理</h3>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="font-size:12px;color:var(--muted);line-height:1.5;">
+            删除该患者的所有记录数据（包括每日记录、照片、授权记录）。<br>此操作不可撤销。
+          </div>
+          <button class="btn-sm" style="background:var(--danger);color:#fff;border:none;padding:8px 16px;white-space:nowrap;" onclick="confirmDeleteData('${p.id}')">一键删除数据</button>
+        </div>
+      </div>
+
+      <!-- ===== 板块 3: 病情记录表格 ===== -->
+      <div class="detail-section" style="border:none;box-shadow:none;padding:0;">
+        <h3>📋 病情记录表格</h3>
+        ${recordsTableHtml}
+      </div>
+
+    </div>
+  `;
+}
+
+// ===== Filter =====
+function filterAlerts(filter, btn) {
+  activeFilter = filter;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlertCards();
+}
+
+// ===== Nav Switching =====
+function switchNav(nav) {
+  // Update nav items
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('nav-' + nav).classList.add('active');
+
+  // Update page title
+  const titles = {
+    'inbox': '随访 Inbox',
+    'all-patients': '全部患者',
+    'analytics': '数据分析',
+    'tasks': '联系任务',
+    'reminders': '工作提醒',
+    'rules': '评估规则',
+    'settings': '系统设置'
+  };
+  document.querySelector('.page-title').textContent = titles[nav] || nav;
+
+  // Hide all views first
+  ['inbox-panel','detail-panel','analytics-view','tasks-view','reminders-view','rules-view','settings-view','all-patients-view'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.style.display = 'none'; }
+  });
+
+  // Show target view
+  if (nav === 'inbox') {
+    document.getElementById('inbox-panel').style.display = 'flex';
+    document.getElementById('detail-panel').style.display = '';
+  } else if (nav === 'all-patients') {
+    document.getElementById('all-patients-view').style.display = '';
+    populateAllPatientsTable();
+  } else if (nav === 'analytics') {
+    document.getElementById('analytics-view').style.display = '';
+    renderAnalytics();
+  } else if (nav === 'tasks') {
+    document.getElementById('tasks-view').style.display = '';
+  } else if (nav === 'reminders') {
+    document.getElementById('reminders-view').style.display = '';
+    renderReminders();
+  } else if (nav === 'rules') {
+    document.getElementById('rules-view').style.display = '';
+  } else if (nav === 'settings') {
+    document.getElementById('settings-view').style.display = '';
+  }
+
+  if (nav !== 'inbox') {
+    document.getElementById('detail-panel').innerHTML = `
+      <div class="detail-empty">
+        <span class="empty-icon">📋</span>
+        <span class="empty-text">选择左侧患者查看详情</span>
+      </div>`;
+    activePatientId = null;
+    renderAlertCards();
+  }
+}
+
+// ===== Populate All Patients Table =====
+function populateAllPatientsTable() {
+  const tbody = document.getElementById('all-patients-body');
+  if (!tbody) return;
+  tbody.innerHTML = patients.map(p => `
+    <tr onclick="selectPatient('${p.id}')" style="cursor:pointer;">
+      <td style="font-weight:600;">${p.name}</td>
+      <td>${p.diagnosis}</td>
+      <td>${p.tubes.length}</td>
+      <td><span class="level-dot ${p.level}"></span> ${p.level === 'red' ? '红色' : p.level === 'yellow' ? '黄色' : '绿色'}</td>
+      <td>${p.records.length > 0 ? p.records[0].date : '—'}</td>
+      <td>${p.dataConfidence === 'needs_confirmation' ? '⚠ 待确认' : '✓ 已核实'}</td>
+      <td><button class="btn-sm btn-outline" onclick="event.stopPropagation();selectPatient('${p.id}')">查看详情</button></td>
+    </tr>
+  `).join('');
+}
+
+// ===== Analytics Data Model =====
+const analyticsData = {
+  week: {
+    totalPatients: 248, newPatients: 12, activeRecords: 587,
+    redAlerts: 8, yellowAlerts: 21, greenNormal: 219,
+    avgCompliance: 87, reminderSent: 34, pendingTasks: 11,
+    redPrev: 6, yellowPrev: 18, greenPrev: 224, compliancePrev: 91, remindersPrev: 28,
+    avgVolume: 68, avgVolumePrev: 74,
+    alertTrend: [
+      { time: '00:00', red: 0, yellow: 1, green: 0 },
+      { time: '04:00', red: 0, yellow: 0, green: 0 },
+      { time: '08:00', red: 2, yellow: 4, green: 3 },
+      { time: '12:00', red: 1, yellow: 3, green: 2 },
+      { time: '16:00', red: 3, yellow: 5, green: 2 },
+      { time: '20:00', red: 1, yellow: 2, green: 1 },
+      { time: '24:00', red: 1, yellow: 2, green: 0 }
+    ],
+    funnel: [
+      { label: '出院', count: 248, pct: '100%' },
+      { label: '居家护理', count: 215, pct: '86.7%' },
+      { label: '异常处理', count: 48, pct: '19.4%' },
+      { label: '预备评估', count: 36, pct: '14.5%' },
+      { label: '拔管成功', count: 21, pct: '8.5%' }
+    ],
+    distribution: [
+      { label: '居家护理中', count: 167, pct: '67.3%', color: 'var(--brand)' },
+      { label: '异常观察期', count: 29, pct: '11.7%', color: 'var(--caution)' },
+      { label: '待评估', count: 19, pct: '7.7%', color: 'var(--highlight)' },
+      { label: '拔管成功', count: 21, pct: '8.5%', color: 'var(--accent)' },
+      { label: '其他', count: 12, pct: '4.8%', color: '#6C5CE7' }
+    ],
+    complianceTop: [
+      { name: '李*芳', compliance: 100, consecutiveDays: 45, avgVolume: 18, rank: 'top' },
+      { name: '赵*华', compliance: 100, consecutiveDays: 42, avgVolume: 22, rank: 'top' },
+      { name: '周*明', compliance: 98, consecutiveDays: 38, avgVolume: 15, rank: 'top' },
+      { name: '吴*静', compliance: 96, consecutiveDays: 35, avgVolume: 25, rank: 'top' },
+      { name: '刘*英', compliance: 94, consecutiveDays: 30, avgVolume: 28, rank: 'top' },
+      { name: '郑*国', compliance: 55, consecutiveDays: 3, avgVolume: 145, rank: 'bottom' },
+      { name: '陈*军', compliance: 48, consecutiveDays: 2, avgVolume: 180, rank: 'bottom' },
+      { name: '林*芳', compliance: 45, consecutiveDays: 2, avgVolume: 110, rank: 'bottom' },
+      { name: '黄*华', compliance: 38, consecutiveDays: 1, avgVolume: 210, rank: 'bottom' },
+      { name: '孙*梅', compliance: 30, consecutiveDays: 0, avgVolume: 195, rank: 'bottom' }
+    ],
+    diff: [
+      { metric: '管理患者数', current: 248, prev: 236, unit: '人' },
+      { metric: '日均引流量', current: 68, prev: 74, unit: 'ml' },
+      { metric: '红色预警数', current: 8, prev: 6, unit: '次' },
+      { metric: '黄色关注数', current: 21, prev: 18, unit: '次' },
+      { metric: '记录依从率', current: 87, prev: 91, unit: '%' },
+      { metric: '提醒发送数', current: 34, prev: 28, unit: '条' },
+      { metric: '拔管成功数', current: 21, prev: 16, unit: '例' },
+      { metric: '异常处理数', current: 48, prev: 42, unit: '例' },
+      { metric: '待处理任务', current: 11, prev: 9, unit: '项' },
+      { metric: '活跃记录数', current: 587, prev: 542, unit: '条' }
+    ]
+  },
+  month: {
+    totalPatients: 248, newPatients: 34, activeRecords: 2341,
+    redAlerts: 26, yellowAlerts: 73, greenNormal: 215,
+    avgCompliance: 83, reminderSent: 142, pendingTasks: 18,
+    redPrev: 22, yellowPrev: 68, greenPrev: 218, compliancePrev: 85, remindersPrev: 128,
+    avgVolume: 72, avgVolumePrev: 78,
+    alertTrend: [
+      { time: '00:00', red: 3, yellow: 5, green: 2 },
+      { time: '04:00', red: 1, yellow: 2, green: 1 },
+      { time: '08:00', red: 7, yellow: 16, green: 10 },
+      { time: '12:00', red: 4, yellow: 12, green: 8 },
+      { time: '16:00', red: 8, yellow: 22, green: 12 },
+      { time: '20:00', red: 5, yellow: 14, green: 6 },
+      { time: '24:00', red: 3, yellow: 8, green: 4 }
+    ],
+    funnel: [
+      { label: '出院', count: 248, pct: '100%' },
+      { label: '居家护理', count: 215, pct: '86.7%' },
+      { label: '异常处理', count: 48, pct: '19.4%' },
+      { label: '预备评估', count: 36, pct: '14.5%' },
+      { label: '拔管成功', count: 21, pct: '8.5%' }
+    ],
+    distribution: [
+      { label: '居家护理中', count: 167, pct: '67.3%', color: 'var(--brand)' },
+      { label: '异常观察期', count: 29, pct: '11.7%', color: 'var(--caution)' },
+      { label: '待评估', count: 19, pct: '7.7%', color: 'var(--highlight)' },
+      { label: '拔管成功', count: 21, pct: '8.5%', color: 'var(--accent)' },
+      { label: '其他', count: 12, pct: '4.8%', color: '#6C5CE7' }
+    ],
+    complianceTop: [
+      { name: '李*芳', compliance: 100, consecutiveDays: 45, avgVolume: 18, rank: 'top' },
+      { name: '赵*华', compliance: 100, consecutiveDays: 42, avgVolume: 22, rank: 'top' },
+      { name: '周*明', compliance: 98, consecutiveDays: 38, avgVolume: 15, rank: 'top' },
+      { name: '吴*静', compliance: 96, consecutiveDays: 35, avgVolume: 25, rank: 'top' },
+      { name: '刘*英', compliance: 94, consecutiveDays: 30, avgVolume: 28, rank: 'top' },
+      { name: '郑*国', compliance: 55, consecutiveDays: 3, avgVolume: 145, rank: 'bottom' },
+      { name: '陈*军', compliance: 48, consecutiveDays: 2, avgVolume: 180, rank: 'bottom' },
+      { name: '林*芳', compliance: 45, consecutiveDays: 2, avgVolume: 110, rank: 'bottom' },
+      { name: '黄*华', compliance: 38, consecutiveDays: 1, avgVolume: 210, rank: 'bottom' },
+      { name: '孙*梅', compliance: 30, consecutiveDays: 0, avgVolume: 195, rank: 'bottom' }
+    ],
+    diff: [
+      { metric: '管理患者数', current: 248, prev: 214, unit: '人' },
+      { metric: '日均引流量', current: 72, prev: 78, unit: 'ml' },
+      { metric: '红色预警数', current: 26, prev: 22, unit: '次' },
+      { metric: '黄色关注数', current: 73, prev: 68, unit: '次' },
+      { metric: '记录依从率', current: 83, prev: 85, unit: '%' },
+      { metric: '提醒发送数', current: 142, prev: 128, unit: '条' },
+      { metric: '拔管成功数', current: 21, prev: 16, unit: '例' },
+      { metric: '异常处理数', current: 48, prev: 42, unit: '例' },
+      { metric: '待处理任务', current: 18, prev: 12, unit: '项' },
+      { metric: '活跃记录数', current: 2341, prev: 2080, unit: '条' }
+    ]
+  },
+  quarter: {
+    totalPatients: 312, newPatients: 86, activeRecords: 6847,
+    redAlerts: 74, yellowAlerts: 218, greenNormal: 265,
+    avgCompliance: 81, reminderSent: 398, pendingTasks: 24,
+    redPrev: 68, yellowPrev: 192, greenPrev: 270, compliancePrev: 79, remindersPrev: 354,
+    avgVolume: 75, avgVolumePrev: 82,
+    alertTrend: [
+      { time: '00:00', red: 8, yellow: 15, green: 6 },
+      { time: '04:00', red: 3, yellow: 6, green: 3 },
+      { time: '08:00', red: 18, yellow: 42, green: 24 },
+      { time: '12:00', red: 12, yellow: 28, green: 18 },
+      { time: '16:00', red: 22, yellow: 58, green: 30 },
+      { time: '20:00', red: 14, yellow: 32, green: 16 },
+      { time: '24:00', red: 8, yellow: 18, green: 8 }
+    ],
+    funnel: [
+      { label: '出院', count: 312, pct: '100%' },
+      { label: '居家护理', count: 278, pct: '89.1%' },
+      { label: '异常处理', count: 64, pct: '20.5%' },
+      { label: '预备评估', count: 48, pct: '15.4%' },
+      { label: '拔管成功', count: 28, pct: '9.0%' }
+    ],
+    distribution: [
+      { label: '居家护理中', count: 214, pct: '68.6%', color: 'var(--brand)' },
+      { label: '异常观察期', count: 36, pct: '11.5%', color: 'var(--caution)' },
+      { label: '待评估', count: 22, pct: '7.1%', color: 'var(--highlight)' },
+      { label: '拔管成功', count: 28, pct: '9.0%', color: 'var(--accent)' },
+      { label: '其他', count: 12, pct: '3.8%', color: '#6C5CE7' }
+    ],
+    complianceTop: [
+      { name: '李*芳', compliance: 100, consecutiveDays: 45, avgVolume: 18, rank: 'top' },
+      { name: '赵*华', compliance: 100, consecutiveDays: 42, avgVolume: 22, rank: 'top' },
+      { name: '周*明', compliance: 98, consecutiveDays: 38, avgVolume: 15, rank: 'top' },
+      { name: '吴*静', compliance: 96, consecutiveDays: 35, avgVolume: 25, rank: 'top' },
+      { name: '刘*英', compliance: 94, consecutiveDays: 30, avgVolume: 28, rank: 'top' },
+      { name: '郑*国', compliance: 55, consecutiveDays: 3, avgVolume: 145, rank: 'bottom' },
+      { name: '陈*军', compliance: 48, consecutiveDays: 2, avgVolume: 180, rank: 'bottom' },
+      { name: '林*芳', compliance: 45, consecutiveDays: 2, avgVolume: 110, rank: 'bottom' },
+      { name: '黄*华', compliance: 38, consecutiveDays: 1, avgVolume: 210, rank: 'bottom' },
+      { name: '孙*梅', compliance: 30, consecutiveDays: 0, avgVolume: 195, rank: 'bottom' }
+    ],
+    diff: [
+      { metric: '管理患者数', current: 312, prev: 280, unit: '人' },
+      { metric: '日均引流量', current: 75, prev: 82, unit: 'ml' },
+      { metric: '红色预警数', current: 74, prev: 68, unit: '次' },
+      { metric: '黄色关注数', current: 218, prev: 192, unit: '次' },
+      { metric: '记录依从率', current: 81, prev: 79, unit: '%' },
+      { metric: '提醒发送数', current: 398, prev: 354, unit: '条' },
+      { metric: '拔管成功数', current: 28, prev: 22, unit: '例' },
+      { metric: '异常处理数', current: 64, prev: 56, unit: '例' },
+      { metric: '待处理任务', current: 24, prev: 18, unit: '项' },
+      { metric: '活跃记录数', current: 6847, prev: 6210, unit: '条' }
+    ]
+  }
+};
+let currentAnalyticsRange = 'week';
+
+function switchAnalyticsRange(range, btn) {
+  currentAnalyticsRange = range;
+  document.querySelectorAll('.time-range-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAnalytics();
+}
+
+// ===== Analytics Rendering =====
+function renderAnalytics() {
+  const d = analyticsData[currentAnalyticsRange];
+
+  // ① Statistical Analysis
+  const greenCount = d.greenNormal;
+  const yellowCount = d.yellowAlerts;
+  const redCount = d.redAlerts;
+  const complianceChange = d.avgCompliance - d.compliancePrev;
+  const reminderChange = d.reminderSent - d.remindersPrev;
+  const volumeChange = d.avgVolume - d.avgVolumePrev;
+
+  document.getElementById('analytics-stats-cards').innerHTML = `
+    <div class="stats-card-analytics">
+      <div class="sca-label">管理患者总数</div>
+      <div class="sca-value">${d.totalPatients}</div>
+      <div class="sca-sub" style="color:var(--accent);">+${d.newPatients} 新增</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">活跃记录数</div>
+      <div class="sca-value">${d.activeRecords}</div>
+      <div class="sca-sub" style="color:var(--muted);">日均引流量 ${d.avgVolume}ml</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">红色预警</div>
+      <div class="sca-value" style="color:var(--danger);">${redCount}</div>
+      <div class="sca-sub" style="color:var(--danger);">需立即关注</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">黄色关注</div>
+      <div class="sca-value" style="color:var(--caution);">${yellowCount}</div>
+      <div class="sca-sub" style="color:var(--muted);">待随访确认</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">记录依从率</div>
+      <div class="sca-value" style="color:${d.avgCompliance >= 85 ? 'var(--accent)' : d.avgCompliance >= 70 ? 'var(--caution)' : 'var(--danger)'};">${d.avgCompliance}%</div>
+      <div class="sca-sub" style="color:${complianceChange >= 0 ? 'var(--accent)' : 'var(--danger)'};">${complianceChange >= 0 ? '↑' : '↓'}${Math.abs(complianceChange)}%</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">提醒发送数</div>
+      <div class="sca-value">${d.reminderSent}</div>
+      <div class="sca-sub" style="color:${reminderChange >= 0 ? 'var(--danger)' : 'var(--accent)'};">${reminderChange >= 0 ? '↑' : '↓'}${Math.abs(reminderChange)} 条</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">待处理任务</div>
+      <div class="sca-value" style="color:var(--caution);">${d.pendingTasks}</div>
+      <div class="sca-sub" style="color:var(--muted);">需人工介入</div>
+    </div>
+    <div class="stats-card-analytics">
+      <div class="sca-label">绿色正常</div>
+      <div class="sca-value" style="color:var(--accent);">${greenCount}</div>
+      <div class="sca-sub" style="color:var(--accent);">恢复良好</div>
+    </div>
+  `;
+
+  // ② Alert Trend Chart (24-hour prediction)
+  const maxAlert = Math.max(...d.alertTrend.map(a => a.red + a.yellow + a.green), 1);
+  document.getElementById('alert-trend-chart').innerHTML = d.alertTrend.map(a => {
+    const totalH = a.red + a.yellow + a.green;
+    const redH = (a.red / maxAlert * 80);
+    const yellowH = (a.yellow / maxAlert * 80);
+    const greenH = (a.green / maxAlert * 80);
+    return `<div class="alert-trend-col">
+      <div class="alert-trend-bar-group">
+        <div class="alert-trend-bar red-bar" style="height:${redH}px;" title="红色:${a.red}"></div>
+        <div class="alert-trend-bar yellow-bar" style="height:${yellowH}px;" title="黄色:${a.yellow}"></div>
+        <div class="alert-trend-bar green-bar" style="height:${greenH}px;" title="绿色:${a.green}"></div>
+      </div>
+      <div class="alert-trend-label">${a.time}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('alert-trend-legend').innerHTML = `
+    <span><span class="lg-dot" style="background:var(--danger);"></span>红色预警</span>
+    <span><span class="lg-dot" style="background:var(--caution);"></span>黄色关注</span>
+    <span><span class="lg-dot" style="background:var(--brand);"></span>绿色正常</span>
+    <span style="margin-left:auto;font-size:11px;color:var(--muted);">预计峰值: 16:00</span>
+  `;
+
+  // ③ Funnel Chart (Conversion)
+  const maxFunnel = d.funnel[0].count;
+  document.getElementById('funnel-chart').innerHTML = d.funnel.map((f, i) => {
+    const width = (f.count / maxFunnel * 100);
+    return `<div class="funnel-item">
+      <div class="fn-label">${f.label}</div>
+      <div class="fn-bar-wrap"><div class="fn-bar fn${i+1}" style="width:${width}%;"></div></div>
+      <div class="fn-count">${f.count}</div>
+      <div class="fn-pct">${f.pct}</div>
+    </div>`;
+  }).join('');
+
+  // ④ Distribution Pie + Legend
+  const pieDeg = d.distribution.reduce((acc, item, i) => {
+    const prev = acc.total;
+    const deg = item.pct ? parseFloat(item.pct) / 100 * 360 : 0;
+    acc.total = prev + deg;
+    acc.segments.push({ ...item, startDeg: prev, deg });
+    return acc;
+  }, { total: 0, segments: [] });
+  const pieBg = pieDeg.segments.map(s => `${s.color} ${s.startDeg}deg ${s.startDeg + s.deg}deg`).join(', ');
+  document.getElementById('distribution-pie').style.background = `conic-gradient(${pieBg})`;
+  document.getElementById('distribution-legend').innerHTML = d.distribution.map(item => `
+    <div class="dl-item">
+      <div class="dl-dot" style="background:${item.color};"></div>
+      <span class="dl-label">${item.label}</span>
+      <span class="dl-pct">${item.count}人 (${item.pct})</span>
+    </div>
+  `).join('');
+
+  // ⑤ Top-10 Compliance
+  document.getElementById('compliance-table').innerHTML = `
+    <thead><tr>
+      <th>排名</th><th>患者</th><th>依从率</th><th>连续天数</th><th>日均引流量</th><th>评级</th>
+    </tr></thead>
+    <tbody>${d.complianceTop.map((c, i) => {
+      const barColor = c.compliance >= 90 ? 'high' : c.compliance >= 60 ? 'mid' : 'low';
+      const badgeClass = c.rank === 'top' ? 'top' : 'bottom';
+      const badgeLabel = c.rank === 'top' ? `最佳 #${i+1}` : `最差 #${i-4}`;
+      return `<tr>
+        <td><span class="rank-badge ${badgeClass}">${badgeLabel}</span></td>
+        <td style="font-weight:600;">${c.name}</td>
+        <td>
+          <span class="compliance-bar-bg"><span class="compliance-bar-fill ${barColor}" style="width:${c.compliance}%;"></span></span>
+          ${c.compliance}%
+        </td>
+        <td>${c.consecutiveDays} 天</td>
+        <td>${c.avgVolume}ml</td>
+        <td style="color:${c.compliance >= 90 ? 'var(--accent)' : c.compliance >= 60 ? 'var(--caution)' : 'var(--danger)'};font-weight:600;">${c.compliance >= 90 ? '优秀' : c.compliance >= 60 ? '一般' : '较差'}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+
+  // ⑥ Difference Analysis (MoM)
+  document.getElementById('diff-table').innerHTML = `
+    <thead><tr>
+      <th>指标</th><th>当前周期</th><th>上周期</th><th>环比变化</th><th>趋势</th>
+    </tr></thead>
+    <tbody>${d.diff.map(item => {
+      const diff = item.current - item.prev;
+      const diffPct = item.prev > 0 ? ((diff / item.prev) * 100).toFixed(1) : '—';
+      const isPositive = diff > 0;
+      const isNegative = diff < 0;
+      // Determine if this is a "good" or "bad" direction
+      const goodMetrics = ['管理患者数', '记录依从率', '拔管成功数', '活跃记录数'];
+      const badMetrics = ['红色预警数', '黄色关注数', '提醒发送数', '异常处理数', '待处理任务'];
+      const neutralMetrics = ['日均引流量'];
+      let trendClass = 'diff-neutral';
+      let trendArrow = '→';
+      if (diff !== 0) {
+        if (goodMetrics.includes(item.metric)) {
+          trendClass = isPositive ? 'diff-positive' : 'diff-negative';
+          trendArrow = isPositive ? '↑' : '↓';
+        } else if (badMetrics.includes(item.metric)) {
+          trendClass = isNegative ? 'diff-positive' : 'diff-negative';
+          trendArrow = isNegative ? '↓' : '↑';
+        } else {
+          trendClass = isNegative ? 'diff-positive' : 'diff-negative';
+          trendArrow = isNegative ? '↓' : '↑';
+        }
+      }
+      return `<tr>
+        <td style="font-weight:600;">${item.metric}</td>
+        <td>${item.current}${item.unit}</td>
+        <td style="color:var(--muted);">${item.prev}${item.unit}</td>
+        <td class="${trendClass}">${trendArrow} ${Math.abs(diff)}${item.unit} (${diffPct}%)</td>
+        <td style="font-size:14px;">${isPositive && !goodMetrics.includes(item.metric) && !badMetrics.includes(item.metric) ? '⚠' : isPositive && badMetrics.includes(item.metric) ? '⚠' : trendClass === 'diff-positive' ? '✅' : trendClass === 'diff-negative' ? '⚠' : '—'}</td>
+      </tr>`;
+    }).join('')}</tbody>`;
+}
+
+// ===== LLM Reminders Rendering =====
+function renderReminders() {
+  const redPatients = patients.filter(p => p.assessments.some(a => a.level === 'red'));
+  const yellowPatients = patients.filter(p => {
+    const levels = p.assessments.map(a => a.level);
+    return levels.includes('yellow') && !levels.includes('red');
+  });
+
+  const llmInsights = [];
+  if (redPatients.length > 0) {
+    const names = redPatients.map(p => p.name).join('、');
+    llmInsights.push({
+      level: 'red',
+      text: `今日 ${redPatients.length} 位患者触发红色预警：${names}。建议优先电话联系确认管口状况、引流量变化趋势及有无发热等全身症状，必要时安排门诊复查。`,
+      tag: '紧急'
+    });
+  }
+  if (yellowPatients.length > 0) {
+    const names = yellowPatients.map(p => p.name).join('、');
+    llmInsights.push({
+      level: 'yellow',
+      text: `${yellowPatients.length} 位患者处于黄色关注：${names}。引流量尚可但未达拔管阈值，建议本周内安排一次随访沟通。`,
+      tag: '待跟进'
+    });
+  }
+  llmInsights.push({
+    level: 'green',
+    text: '近 7 天整体记录依从率为 87%，较上周提升 5 个百分点。多数患者引流量呈下降趋势，恢复情况良好。建议持续关注记录中断超过 24h 的患者。',
+    tag: '趋势'
+  });
+
+  document.getElementById('llm-body').innerHTML = llmInsights.map(i => `
+    <div class="llm-insight ${i.level}">
+      <span class="llm-bullet">${i.level === 'red' ? '🔴' : i.level === 'yellow' ? '🟡' : '🟢'}</span>
+      <span class="llm-text">${i.text}</span>
+      <span class="llm-tag">${i.tag}</span>
+    </div>
+  `).join('');
+
+  const reminders = [
+    {
+      id: 'r1', icon: 'urgent', type: '紧急',
+      title: `联系 ${redPatients.map(p=>p.name).join('、') || '红色预警患者'}`,
+      desc: '引流量异常升高或引流液性状异常，需及时确认患者当前状况，评估是否需要门诊复查。',
+      meta: `红色预警 · ${redPatients.length} 位 · 今日`, actions: '联系'
+    },
+    {
+      id: 'r2', icon: 'follow', type: '随访',
+      title: `本周随访：${yellowPatients.map(p=>p.name).join('、') || '黄色关注患者'}`,
+      desc: '日均引流量在 30-200ml 范围，尚未达到拔管阈值。建议短信或电话方式随访，鼓励坚持记录。',
+      meta: `黄色关注 · ${yellowPatients.length} 位 · 本周`, actions: '安排'
+    },
+    {
+      id: 'r3', icon: 'routine', type: '例行',
+      title: '拔管评估通知',
+      desc: '有 3 位患者连续 3+ 天引流量低于 10ml，已满足拔管参考条件。可通知患者咨询主治医生进行拔管评估。',
+      meta: '绿色 · 3 位 · 建议通知', actions: '通知'
+    },
+    {
+      id: 'r4', icon: 'routine', type: '记录',
+      title: '记录中断提醒',
+      desc: '王*梅 7/28 缺失记录，已超过 24 小时。建议提醒患者补记或确认中断原因，避免影响趋势分析完整性。',
+      meta: '黄色关注 · 1 位 · 缺失 1 天', actions: '提醒'
+    }
+  ];
+
+  document.getElementById('reminder-grid').innerHTML = reminders.map(r => `
+    <div class="reminder-card">
+      <div class="rm-icon ${r.icon}">${r.icon === 'urgent' ? '🔴' : r.icon === 'follow' ? '🟡' : '🟢'}</div>
+      <div class="rm-body">
+        <div class="rm-title">[${r.type}] ${r.title}</div>
+        <div class="rm-desc">${r.desc}</div>
+        <div class="rm-meta">${r.meta}</div>
+      </div>
+      <div class="rm-actions">
+        <button class="rm-btn" style="background:var(--accent);color:#fff;">${r.actions}</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===== 竖屏适配病情记录表格 =====
+function renderPortraitRecordTable(records, tubes) {
+  if (!records || records.length === 0) return '<div style="color:var(--muted);font-size:13px;padding:12px 0;">暂无记录数据</div>';
+
+  const colorTable = {
+    'golden_yellow': { label: '金黄色', hex: '#F0D060' },
+    'yellow_green': { label: '黄绿色', hex: '#C8D040' },
+    'dark_green': { label: '墨绿色', hex: '#5B8C3E' },
+    'brown': { label: '褐色', hex: '#8B6914' },
+    'light_red': { label: '淡红色', hex: '#E8A0A0' },
+    'dark_red': { label: '暗红色', hex: '#B23B2B' },
+    'bright_red': { label: '鲜红色', hex: '#E74C3C' },
+    'turbid_pus': { label: '浑浊脓性', hex: '#C8A83C' },
+    'clay_white': { label: '陶土色', hex: '#D5CFC0' },
+    'milky': { label: '乳糜', hex: '#F0E8D0' }
+  };
+
+  const allTubes = tubes.map(t => t.id).sort();
+  const maxVol = Math.max(...records.flatMap(r => r.tubes.map(t => t.volume || 0)), 1);
+
+  // 构建表头: 日期 | 管X 引流量 | 管X 颜色 | 管X 性状 | ... | 通用指标
+  const headCols = ['日期'];
+  allTubes.forEach(tid => {
+    const t = tubes.find(tb => tb.id === tid);
+    headCols.push(`${t ? t.name : '管'+tid} 引流量`);
+    headCols.push(`${t ? t.name : '管'+tid} 颜色`);
+    headCols.push(`${t ? t.name : '管'+tid} 性状`);
+  });
+  headCols.push('体温', '腹痛', '饮食', '管口', '大便');
+
+  const tbodyHtml = records.map((r, i) => {
+    const prevDate = i < records.length - 1 ? records[i + 1].date : null;
+    const gapDays = prevDate ? (new Date(r.date) - new Date(prevDate)) / 86400000 - 1 : 0;
+    let gapRow = '';
+    if (gapDays > 0) {
+      const gapDates = [];
+      const d = new Date(prevDate);
+      for (let g = 1; g <= gapDays; g++) {
+        const gd = new Date(d);
+        gd.setDate(gd.getDate() + g);
+        gapDates.push(gd.toISOString().slice(0, 10));
+      }
+      gapRow = `<tr class="gap-row"><td colspan="${headCols.length}">⚠ 记录中断 ${gapDays} 天 (${gapDates.join(', ')})</td></tr>`;
+    }
+    return gapRow + `
+      <tr>
+        <td style="font-weight:600;">${r.date}</td>
+        ${allTubes.map(tid => {
+          const td = r.tubes.find(t => t.tubeId === tid);
+          if (!td) return '<td>—</td><td>—</td><td>—</td>';
+          const cm = colorTable[td.color] || colorTable['yellow_green'];
+          const nm = td.isClear ? '清澈' : '浑浊';
+          const volPercent = Math.round((td.volume || 0) / maxVol * 100);
+          return `
+            <td class="vol-cell" style="color:${volPercent > 80 ? 'var(--danger)' : volPercent > 50 ? 'var(--caution)' : 'var(--ink)'};">${td.volume || '—'} ml</td>
+            <td><span class="color-dot" style="background:${cm.hex};"></span>${cm.label}</td>
+            <td style="color:${td.isClear ? 'var(--accent)' : 'var(--caution)'};font-weight:500;">${nm}</td>
+          `;
+        }).join('')}
+        <td>${r.temp || '—'} ℃</td>
+        <td>${r.abdominalPain || '—'}</td>
+        <td>${r.diet || '—'}</td>
+        <td style="font-weight:500;">${r.siteCondition || '—'}</td>
+        <td>${r.bowel || '—'}</td>
+      </tr>`;
+  }).join('');
+
+  return `
+    <div class="portrait-table-wrap">
+      <div class="table-scroll">
+        <table class="portrait-table">
+          <thead>
+            <tr>${headCols.map(h => `<th>${h}</th>`).join('')}</tr>
+          </thead>
+          <tbody>${tbodyHtml}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--ink-tertiary);padding:4px 0 0;text-align:right;">
+      共 ${records.length} 条记录 · 可左右滑动查看完整数据
+    </div>
+  `;
+}
+
+// ===== 兼容旧调用 (保留 renderRecordHistoryTable) =====
+function renderRecordHistoryTable(records) {
+  // 降级调用新函数，传入默认管路 (通过全局 patients 查找)
+  const pId = activePatientId;
+  if (pId) {
+    const p = patients.find(x => x.id === pId);
+    if (p) return renderPortraitRecordTable(records, p.tubes);
+  }
+  if (!records || records.length === 0) return '<div style="color:var(--muted);font-size:13px;padding:12px 0;">暂无记录数据</div>';
+  // fallback
+  const allTubes = [...new Set(records.flatMap(r => r.tubes.map(t => t.tubeId)))].sort();
+  return renderPortraitRecordTable(records, allTubes.map(id => ({ id, name: '管' + id, type: '' })));
+}
+
+// ===== Init =====
+init();
+
+// Default: select first patient
+setTimeout(() => selectPatient('p1'), 100);
+
+// ===== Search =====
+function searchPatients() {
+  const query = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!query) {
+    renderAlertCards();
+    return;
+  }
+  const container = document.getElementById('inbox-list');
+  const filtered = patients.filter(p =>
+    p.name.includes(query) ||
+    p.diagnosis.toLowerCase().includes(query) ||
+    p.attendingDoctor.toLowerCase().includes(query)
+  );
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:32px;color:var(--muted);">未找到匹配患者</div>';
+    return;
+  }
+  container.innerHTML = filtered.map(p => `
+    <div class="alert-card ${activePatientId === p.id ? 'active' : ''}" onclick="selectPatient('${p.id}')" id="card-${p.id}">
+      <div class="alert-top">
+        <span class="level-dot ${p.level}"></span>
+        <span class="patient-name">${p.name}</span>
+        <span class="time">${p.status === 'no_record' ? '今日未记录' : '已记录'}</span>
+      </div>
+      <div class="alert-bottom">
+        <span class="alert-reason">${p.assessments[0]?.detail || '正常随访'}</span>
+        <span class="count red">🔴 ${p.scores.red} / 🟡 ${p.scores.yellow} / 🟢 ${p.scores.green}</span>
+      </div>
+      <div class="alert-meta">${p.diagnosis} · ${p.tubes.length}根管 · ${p.records.length}条记录</div>
+    </div>
+  `).join('');
+}
+
+// ===== Show Inbox =====
+function showInbox() {
+  activePatientId = null;
+  document.getElementById('inbox-panel').style.display = 'flex';
+  document.getElementById('detail-panel').style.display = '';
+  document.getElementById('detail-panel').classList.remove('open');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector('[data-nav="inbox"]').classList.add('active');
+  // Hide other views
+  document.getElementById('all-patients-view').style.display = 'none';
+  document.getElementById('tasks-view').style.display = 'none';
+  document.getElementById('rules-view').style.display = 'none';
+  document.getElementById('settings-view').style.display = 'none';
+  document.getElementById('analytics-view').style.display = 'none';
+  document.getElementById('reminders-view').style.display = 'none';
+  document.querySelector('.page-title').textContent = '随访 Inbox';
+  renderAlertCards();
+}
+
+// ===== Create Task =====
+function createTask(patientId) {
+  const p = patients.find(p => p.id === patientId);
+  if (!p) return;
+  alert(`创建联系任务\n\n患者：${p.name}\n风险等级：${p.level.toUpperCase()}\n\n可以：\n• 发送微信提醒\n• 创建随访预约\n• 记录联系备注\n\n（M1B 阶段接入实际功能）`);
+}
+
+// ===== Delete Data Modal =====
+let pendingDeleteId = null;
+
+function confirmDeleteData(patientId) {
+  pendingDeleteId = patientId;
+  const p = patients.find(p => p.id === patientId);
+  if (!p) return;
+  document.getElementById('delete-modal-desc').innerHTML = 
+    `确定要删除患者 <strong>${p.name}</strong> 的全部数据吗？<br><br>` +
+    `将删除以下内容：<br>` +
+    `• 每日记录 ${p.records.length} 条<br>` +
+    `• 授权记录 ${(p.authRecords || []).length} 条<br>` +
+    `• 管口照片及附件<br>` +
+    `• 随访任务记录<br><br>` +
+    `<span style="color:var(--danger);">此操作不可撤销。</span>`;
+  document.getElementById('delete-modal').classList.add('show');
+}
+
+function hideDeleteModal() {
+  document.getElementById('delete-modal').classList.remove('show');
+  pendingDeleteId = null;
+}
+
+function executeDelete() {
+  if (!pendingDeleteId) return;
+  const p = patients.find(p => p.id === pendingDeleteId);
+  // Simulate deletion — remove patient from array
+  const idx = patients.indexOf(p);
+  if (idx > -1) {
+    patients.splice(idx, 1);
+  }
+  // Show success toast & close modal
+  hideDeleteModal();
+  // Clear detail panel
+  document.getElementById('detail-panel').innerHTML = `
+    <div class="detail-empty">
+      <div style="font-size:40px;margin-bottom:12px;">🗑️</div>
+      <div style="font-size:15px;font-weight:600;color:var(--ink);margin-bottom:4px;">数据已删除</div>
+      <div style="font-size:13px;color:var(--muted);">${p ? p.name : '该患者'} 的所有数据已被清除</div>
+    </div>`;
+  // Refresh list views
+  renderAlertCards();
+  populateAllPatientsTable();
+  activePatientId = null;
+  // Brief toast-like feedback
+  setTimeout(() => {
+    if (document.getElementById('detail-panel').querySelector('.detail-empty')) {
+      showInbox();
+    }
+  }, 2500);
+}
+
+// ===== Render Auth Records Table =====
+function renderAuthRecordsTable(authRecords) {
+  if (!authRecords || authRecords.length === 0) {
+    return '<div style="font-size:13px;color:var(--muted);padding:8px 0;">暂无授权记录</div>';
+  }
+  const typeIcon = { wechat: '💚', privacy: '🔒', phone: '📱' };
+  let html = '<table class="auth-records-table"><thead><tr><th>授权类型</th><th>状态</th><th>时间</th><th>详情</th></tr></thead><tbody>';
+  authRecords.forEach(a => {
+    html += `<tr>
+      <td><span class="auth-type ${a.type}">${typeIcon[a.type] || '📋'} ${a.label}</span></td>
+      <td><span class="auth-status ${a.status}">${a.status === 'granted' ? '✅ 已授权' : '❌ 已撤销'}</span></td>
+      <td>${a.time}</td>
+      <td style="font-size:11px;color:var(--muted);">${a.detail}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  return html;
+}
+</script>
+
+<!-- ===== Delete Confirmation Modal ===== -->
+<div class="modal-overlay" id="delete-modal">
+  <div class="modal-card">
+    <div class="modal-icon danger">⚠️</div>
+    <div class="modal-title">确认删除患者数据</div>
+    <div class="modal-desc" id="delete-modal-desc"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="hideDeleteModal()">取消</button>
+      <button class="btn-danger" onclick="executeDelete()">确认删除</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

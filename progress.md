@@ -63,9 +63,20 @@
 - **行业调研**: 确认胰腺癌术后带管回家核心监测指标清单与报警信号。
 - **P0 全量交付**: PRD + DB Schema + API + 项目结构 + 枚举 + 主题 + OpenAPI。
 
+## 最近完成（2026-07-29 下午）
+
+- **小程序交互原型 v1** (`docs/miniprogram-demo.html`): 全功能可交互HTML原型。
+  - 首页：引流管卡片 + 人体示意图点选引导（内嵌式）
+  - 记录表单：引流量/颜色/清澈度/体温/管口状况/备注
+  - 趋势页：AI Agent 智能分析报告（整体评价/指标/分管分析/风险信号/科普提示）
+  - 我的页：患者档案 + 引流管管理面板（底部弹窗式，支持增删改）
+  - 人体示意图：红点标注引流管位置，点击跳记录，完成后变绿
+  - 科普图片已复制到 `docs/tube-guide-illustration.png`
+- **AI Agent 分析引擎**: 内嵌系统提示词，基于引流量趋势/颜色/体温/管口数据自动生成结构化报告
+
 ## 下一步
 
-1. 搭建 monorepo 目录骨架：`apps/`、`packages/`、`cloudfunctions/`、`db/`。
-2. 创建 DB 迁移脚本（`cloudfunctions/db-migrate/migrations/` 15 个文件）。
-3. 创建云函数占位（`patient-api`、`nurse-api`、`kb-api`、`ai-api`、`common-api`、`snapshot-worker`）。
-4. 创建小程序页面壳（Tab 页 + 各功能页 wxml/wxss/ts/json 占位）。
+1. **引流管类型调整**：需重新审视引流管类型枚举（腹腔/胆肠/胰肠/胃管等），可能影响 DB schema + 枚举 + 小程序 UI
+2. 搭建 monorepo 目录骨架：`apps/`、`packages/`、`cloudfunctions/`、`db/`。
+3. 创建 DB 迁移脚本（`cloudfunctions/db-migrate/migrations/`）。
+4. 创建云函数占位 + 小程序页面壳。
