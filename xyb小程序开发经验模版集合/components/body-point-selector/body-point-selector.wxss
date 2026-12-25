@@ -1,0 +1,125 @@
+/* =====================================
+   body-point-selector — 人体可视化选点
+   抽取自: 小胰宝带管护理君 guide-hotspot 样式
+   ===================================== */
+
+.bps-container {
+  width: 100%;
+}
+
+/* 图片容器 */
+.bps-image-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 16rpx;
+  overflow: hidden;
+  border: 1px solid #D4DDD7;
+}
+
+.bps-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 热点 */
+.bps-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rpx solid rgba(255, 255, 255, 0.88);
+  background: rgba(23, 107, 82, 0.45);
+  box-sizing: border-box;
+  z-index: 10;
+  transition: all 0.2s ease;
+}
+
+.bps-hotspot::after {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+/* 选中态 */
+.bps-hotspot.bps-selected {
+  border-width: 4rpx;
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 6rpx rgba(23, 107, 82, 0.25);
+}
+
+/* 禁用态 */
+.bps-hotspot.bps-disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* Hover 反馈 */
+.bps-hotspot-hover {
+  opacity: 0.75;
+}
+
+/* 编号文字 */
+.bps-hotspot-num {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1;
+}
+
+/* ---- 标签列表 ---- */
+.bps-zone-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+  margin-top: 24rpx;
+}
+
+.bps-zone-item {
+  display: flex;
+  align-items: center;
+  min-height: 72rpx;
+  padding: 16rpx 24rpx;
+  border: 2rpx solid #D4DDD7;
+  border-radius: 16rpx;
+  background: #FAFBFA;
+  transition: all 0.15s ease;
+}
+
+.bps-zone-item.bps-selected {
+  border-color: #176B52;
+  background: #EDF5F1;
+}
+
+.bps-zone-dot {
+  border-radius: 50%;
+  border: 2rpx solid #C5CFC8;
+  flex-shrink: 0;
+  margin-right: 16rpx;
+}
+
+.bps-zone-label {
+  font-size: 26rpx;
+  color: #2E3D35;
+  line-height: 1.6;
+  flex: 1;
+  min-width: 0;
+}
+
+.bps-zone-item.bps-selected .bps-zone-label {
+  color: #176B52;
+  font-weight: 600;
+}
+
+.bps-zone-check {
+  font-size: 22rpx;
+  color: #176B52;
+  font-weight: 600;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}

@@ -252,6 +252,24 @@ body {
 .profile-menu-item .menu-icon { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--ink-secondary); }
 .profile-menu-item .menu-icon svg { width: 20px; height: 20px; display: block; }
 .profile-menu-item .arrow { margin-left: auto; color: var(--ink-tertiary); font-size: 14px; }
+.profile-menu-item .menu-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.profile-menu-item .menu-sub { font-size: 11px; color: var(--ink-tertiary); }
+.profile-toggle-row { justify-content: flex-start; }
+.ios-switch {
+  margin-left: auto;
+  width: 44px; height: 26px; border-radius: var(--radius-full);
+  background: var(--ink-quaternary); border: none; padding: 2px;
+  position: relative; cursor: pointer; flex-shrink: 0;
+  transition: background 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ios-switch::after {
+  content: ''; display: block; width: 22px; height: 22px;
+  border-radius: 50%; background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+  transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.ios-switch.on { background: var(--accent); }
+.ios-switch.on::after { transform: translateX(18px); }
 
 /* ===== Empty State ===== */
 .empty-state {
@@ -309,6 +327,7 @@ body {
 .record-fab:active { transform: translateX(-50%) scale(0.94); }
 
 /* ===== AI Floating Button ===== */
+.ai-fab-wrapper.disabled { display: none !important; }
 .ai-fab-wrapper {
   position: absolute;
   bottom: 104px;
@@ -490,6 +509,52 @@ body {
   transition: all 0.15s;
 }
 .site-chip.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* --- 颜色选择器「其他」选项 --- */
+.color-other-chip {
+  width: auto !important; height: auto !important; border-radius: var(--radius-full) !important;
+  padding: 8px 14px; border: 1.5px dashed var(--border) !important; background: var(--surface) !important;
+  font-size: 13px; color: var(--ink-secondary); cursor: pointer; display: flex; align-items: center; gap: 4px;
+  white-space: nowrap; box-shadow: none !important;
+}
+.color-other-chip.selected {
+  border-color: var(--accent) !important; color: var(--accent); background: rgba(23,107,82,0.06) !important;
+  font-weight: 600; box-shadow: none !important;
+}
+.other-photo-area { margin-top: 12px; border: 1px dashed var(--border); border-radius: 12px; padding: 12px; background: var(--bg); }
+.other-photo-area.hidden { display: none; }
+.other-photo-label { font-size: 13px; color: var(--ink-secondary); margin-bottom: 8px; display: block; }
+.other-photo-upload { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.other-photo-preview-wrap { position: relative; width: 60px; height: 60px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+.other-photo-preview { width: 100%; height: 100%; object-fit: cover; }
+.other-photo-remove { position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: rgba(0,0,0,0.6); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* --- 首页管口状况弹窗 --- */
+.status-popover-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 200; background: rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: center; }
+.status-popover-overlay.hidden { display: none; }
+.status-popover {
+  background: #fff; border-radius: 16px; padding: 24px; width: 280px; box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+}
+.popover-title { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 16px; text-align: center; }
+.popover-toggle-group { display: flex; gap: 8px; margin-bottom: 16px; }
+.popover-toggle-btn {
+  flex: 1; padding: 10px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 14px;
+  background: var(--surface); color: var(--ink); cursor: pointer; transition: all 0.15s; text-align: center;
+}
+.popover-toggle-btn.active-normal { background: #E8F5E9; border-color: #4CAF50; color: #2E7D32; font-weight: 600; }
+.popover-toggle-btn.active-abnormal { background: #FFF3E0; border-color: #FF9800; color: #E65100; font-weight: 600; }
+.popover-sub-title { font-size: 13px; color: var(--ink-secondary); margin-bottom: 10px; }
+.popover-sub-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.popover-sub-chip {
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-full);
+  font-size: 12px; background: var(--surface); color: var(--ink); cursor: pointer; transition: all 0.15s;
+}
+.popover-sub-chip.selected { background: #FFF3E0; border-color: #FF9800; color: #E65100; font-weight: 600; }
+.popover-save-btn {
+  width: 100%; padding: 10px; border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+  background: var(--accent); color: #fff; cursor: pointer;
+}
+.status-item { cursor: pointer; }
 .site-chip:hover { border-color: var(--accent); }
 
 /* ===== Photo Upload ===== */
@@ -1012,10 +1077,11 @@ body {
             <span class="status-label">今日记录</span>
             <span class="status-value" id="status-record">未记录</span>
           </div>
-          <div class="status-item">
+          <div class="status-item" onclick="openSitePopover()">
             <span class="status-icon">🩹</span>
             <span class="status-label">管口状况</span>
             <span class="status-value good" id="status-site">正常</span>
+            <span style="font-size:11px;color:var(--ink-tertiary);margin-left:2px;">›</span>
           </div>
           <div class="status-item">
             <span class="status-icon">🌡️</span>
@@ -1163,6 +1229,16 @@ body {
             <span>管理引流管</span>
             <span class="arrow">›</span>
           </div>
+          <div class="profile-menu-item profile-toggle-row" onclick="toggleAiAssistant()">
+            <span class="menu-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4"/><circle cx="9" cy="13.5" r="1"/><circle cx="15" cy="13.5" r="1"/><path d="M9.5 16.5h5"/></svg>
+            </span>
+            <div class="menu-meta">
+              <span>AI 助手</span>
+              <span class="menu-sub" id="ai-assistant-status-text">已关闭（默认）· 开启后显示悬浮助手</span>
+            </div>
+            <button type="button" class="ios-switch" id="ai-assistant-toggle" role="switch" aria-checked="false" aria-label="AI 助手开关" onclick="event.stopPropagation(); toggleAiAssistant();"></button>
+          </div>
           <div class="profile-menu-item" onclick="showSettings()">
             <span class="menu-icon">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
@@ -1223,6 +1299,17 @@ body {
             <div class="color-option" style="background:#E74C3C;" data-color="bright_red" title="鲜红色"></div>
             <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
             <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
+            <span class="color-other-chip" data-color="other" title="其他（拍照上传）">📷 其他</span>
+          </div>
+          <div class="other-photo-area hidden" id="other-photo-picker-1">
+            <span class="other-photo-label">📷 无法判断颜色？请拍摄引流液照片</span>
+            <div class="other-photo-upload" id="other-photo-upload-1">
+              <div class="photo-upload-btn" onclick="triggerOtherPhotoUpload(1)" style="width:60px;height:60px;">
+                <span class="photo-icon">📷</span>
+                <span class="photo-text">拍照</span>
+              </div>
+            </div>
+            <input type="file" id="other-photo-input-1" accept="image/*" capture="environment" style="display:none;" onchange="handleOtherPhotoSelect(event, 1)">
           </div>
         </div>
         <div class="form-field">
@@ -1253,6 +1340,17 @@ body {
             <div class="color-option" style="background:#B23B2B;" data-color="dark_red" title="暗红色"></div>
             <div class="color-option" style="background:#F0D060;" data-color="golden_yellow" title="金黄色"></div>
             <div class="color-option" style="background:#F0E8D0;" data-color="milky" title="乳糜"></div>
+            <span class="color-other-chip" data-color="other" title="其他（拍照上传）">📷 其他</span>
+          </div>
+          <div class="other-photo-area hidden" id="other-photo-picker-2">
+            <span class="other-photo-label">📷 无法判断颜色？请拍摄引流液照片</span>
+            <div class="other-photo-upload" id="other-photo-upload-2">
+              <div class="photo-upload-btn" onclick="triggerOtherPhotoUpload(2)" style="width:60px;height:60px;">
+                <span class="photo-icon">📷</span>
+                <span class="photo-text">拍照</span>
+              </div>
+            </div>
+            <input type="file" id="other-photo-input-2" accept="image/*" capture="environment" style="display:none;" onchange="handleOtherPhotoSelect(event, 2)">
           </div>
         </div>
         <div class="form-field">
@@ -1355,8 +1453,8 @@ body {
     </div>
   </div>
 
-  <!-- AI Floating Button -->
-  <div class="ai-fab-wrapper" id="aiFabWrapper">
+  <!-- AI Floating Button (默认关闭，可在「我的」页开关开启) -->
+  <div class="ai-fab-wrapper disabled" id="aiFabWrapper">
     <button class="ai-fab" id="aiFabBtn">
       <div class="ring3"></div>
       <img class="ai-fab-icon" src="https://picgo-1302991947.cos.ap-guangzhou.myqcloud.com/images/Pop%20Mart%20Character%20Front%20View%20(2).png" alt="logo" draggable="false">
@@ -1522,6 +1620,7 @@ function init() {
   document.getElementById('tab-home').classList.add('active');
   setupClearToggles();
   clearPhotos();
+  applyAiAssistantState();
 }
 
 function renderTubeCards() {
@@ -1567,6 +1666,21 @@ function updateStatus() {
   document.getElementById('status-record').textContent = '已记录 ✓';
   document.getElementById('status-record').className = 'status-value good';
   document.getElementById('status-temp').textContent = latest ? latest.temp + '℃' : '—';
+
+  // 管口状况
+  const siteEl = document.getElementById('status-site');
+  const siteData = latest?.tubeSite || ['normal'];
+  if (siteData.includes('normal') && siteData.length === 1) {
+    siteEl.textContent = '正常';
+    siteEl.className = 'status-value good';
+  } else {
+    const labels = siteData.filter(s => s !== 'normal').map(s => {
+      const m = { redness: '红肿', exudate: '渗液', pain: '疼痛', purulent: '有脓' };
+      return m[s] || s;
+    });
+    siteEl.textContent = labels.join('、') || '异常';
+    siteEl.className = 'status-value caution';
+  }
 
   const hasSignal = latest ? latest.tubes.some(t => !t.isClear) : false;
   const signalEl = document.getElementById('status-signal');
@@ -2344,13 +2458,103 @@ function togglePatientInfo() {
 
 function setupColorPickers() {
   document.querySelectorAll('.color-selector').forEach(picker => {
+    // 颜色圆点选择
     picker.querySelectorAll('.color-option').forEach(opt => {
       opt.addEventListener('click', () => {
         picker.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+        picker.querySelector('.color-other-chip')?.classList.remove('selected');
         opt.classList.add('selected');
+        // 隐藏其他拍照区域
+        const pickerId = picker.id.replace('color-picker-', '');
+        const otherArea = document.getElementById('other-photo-picker-' + pickerId);
+        if (otherArea) otherArea.classList.add('hidden');
       });
     });
+    // 「其他」芯片选择
+    const otherChip = picker.querySelector('.color-other-chip');
+    if (otherChip) {
+      otherChip.addEventListener('click', () => {
+        picker.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+        otherChip.classList.add('selected');
+        // 显示其他拍照区域
+        const pickerId = picker.id.replace('color-picker-', '');
+        const otherArea = document.getElementById('other-photo-picker-' + pickerId);
+        if (otherArea) otherArea.classList.remove('hidden');
+      });
+    }
   });
+}
+
+// ===== 引流液「其他」拍照上传 =====
+const otherColorPhotos = {}; // { tubeNumber: [dataUrl, ...] }
+
+function triggerOtherPhotoUpload(tubeNum) {
+  document.getElementById('other-photo-input-' + tubeNum).click();
+}
+
+function handleOtherPhotoSelect(event, tubeNum) {
+  const files = event.target.files;
+  if (!files.length) return;
+  if (!otherColorPhotos[tubeNum]) otherColorPhotos[tubeNum] = [];
+  const uploadArea = document.getElementById('other-photo-upload-' + tubeNum);
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) continue;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      otherColorPhotos[tubeNum].push(e.target.result);
+      renderOtherPhotoPreviews(tubeNum, uploadArea);
+    };
+    reader.readAsDataURL(file);
+  }
+  event.target.value = '';
+}
+
+function renderOtherPhotoPreviews(tubeNum, area) {
+  area.innerHTML = '';
+  (otherColorPhotos[tubeNum] || []).forEach((src, idx) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'other-photo-preview-wrap';
+    wrap.innerHTML = `
+      <img class="other-photo-preview" src="${src}" alt="引流液照片${idx + 1}">
+      <div class="other-photo-remove" onclick="removeOtherPhoto(${tubeNum}, ${idx})">✕</div>
+    `;
+    area.appendChild(wrap);
+  });
+  // 最多2张
+  if ((otherColorPhotos[tubeNum] || []).length < 2) {
+    const btn = document.createElement('div');
+    btn.className = 'photo-upload-btn';
+    btn.style.cssText = 'width:60px;height:60px;';
+    btn.innerHTML = '<span class="photo-icon">📷</span><span class="photo-text">拍照</span>';
+    btn.onclick = () => triggerOtherPhotoUpload(tubeNum);
+    area.appendChild(btn);
+  }
+}
+
+function removeOtherPhoto(tubeNum, idx) {
+  otherColorPhotos[tubeNum].splice(idx, 1);
+  const area = document.getElementById('other-photo-upload-' + tubeNum);
+  renderOtherPhotoPreviews(tubeNum, area);
+}
+
+function clearOtherPhotos(tubeNum) {
+  if (tubeNum != null) {
+    delete otherColorPhotos[tubeNum];
+    const area = document.getElementById('other-photo-upload-' + tubeNum);
+    if (area) {
+      area.innerHTML = `<div class="photo-upload-btn" onclick="triggerOtherPhotoUpload(${tubeNum})" style="width:60px;height:60px;"><span class="photo-icon">📷</span><span class="photo-text">拍照</span></div>`;
+    }
+  } else {
+    Object.keys(otherColorPhotos).forEach(k => delete otherColorPhotos[k]);
+    [1, 2].forEach(n => {
+      const area = document.getElementById('other-photo-upload-' + n);
+      if (area) {
+        area.innerHTML = `<div class="photo-upload-btn" onclick="triggerOtherPhotoUpload(${n})" style="width:60px;height:60px;"><span class="photo-icon">📷</span><span class="photo-text">拍照</span></div>`;
+      }
+      const otherArea = document.getElementById('other-photo-picker-' + n);
+      if (otherArea) otherArea.classList.add('hidden');
+    });
+  }
 }
 
 function setupSiteChecks() {
@@ -2432,6 +2636,67 @@ function removePhoto(index) {
 function clearPhotos() {
   selectedPhotos = [];
   renderPhotoPreviews(document.getElementById('photo-upload-area'));
+  clearOtherPhotos();
+}
+
+// ===== 首页管口状况弹窗 =====
+var sitePopoverType = 'normal';
+
+function openSitePopover() {
+  document.getElementById('site-popover-overlay').classList.remove('hidden');
+  var latest = historyData[0];
+  var siteData = latest ? (latest.tubeSite || ['normal']) : ['normal'];
+  if (siteData.indexOf('normal') >= 0 && siteData.length === 1) {
+    selectSitePopoverType('normal');
+    document.querySelectorAll('#popover-sub-chips .popover-sub-chip').forEach(function(c) { c.classList.remove('selected'); });
+  } else {
+    selectSitePopoverType('abnormal');
+    document.querySelectorAll('#popover-sub-chips .popover-sub-chip').forEach(function(c) {
+      if (siteData.indexOf(c.dataset.site) >= 0) c.classList.add('selected');
+      else c.classList.remove('selected');
+    });
+  }
+}
+
+function closeSitePopover() {
+  document.getElementById('site-popover-overlay').classList.add('hidden');
+}
+
+function selectSitePopoverType(type) {
+  sitePopoverType = type;
+  var btnNormal = document.getElementById('popover-btn-normal');
+  var btnAbnormal = document.getElementById('popover-btn-abnormal');
+  var subTitle = document.getElementById('popover-sub-title');
+  var subChips = document.getElementById('popover-sub-chips');
+  btnNormal.className = 'popover-toggle-btn';
+  btnAbnormal.className = 'popover-toggle-btn';
+  if (type === 'normal') {
+    btnNormal.classList.add('active-normal');
+    subTitle.style.display = 'none';
+    subChips.style.display = 'none';
+  } else {
+    btnAbnormal.classList.add('active-abnormal');
+    subTitle.style.display = 'block';
+    subChips.style.display = 'flex';
+  }
+}
+
+function toggleSubChip(chip) {
+  chip.classList.toggle('selected');
+}
+
+function saveSiteStatus() {
+  var latest = historyData[0];
+  if (!latest) return;
+  if (sitePopoverType === 'normal') {
+    latest.tubeSite = ['normal'];
+  } else {
+    var chips = [];
+    document.querySelectorAll('#popover-sub-chips .popover-sub-chip.selected').forEach(function(c) { chips.push(c.dataset.site); });
+    latest.tubeSite = chips.length > 0 ? chips : ['normal'];
+  }
+  closeSitePopover();
+  updateStatus();
 }
 
 function setupClearToggles() {
@@ -2475,8 +2740,8 @@ function saveRecord() {
   const newRecord = {
     date: dateStr,
     tubes: [
-      { name: '腹腔引流管', volume: tube1Volume, color: tube1Color, isClear: tube1Clear },
-      { name: '胆肠引流管', volume: tube2Volume, color: tube2Color, isClear: tube2Clear }
+      { name: '腹腔引流管', volume: tube1Volume, color: tube1Color, isClear: tube1Clear, otherPhotos: otherColorPhotos[1] || [] },
+      { name: '胆肠引流管', volume: tube2Volume, color: tube2Color, isClear: tube2Clear, otherPhotos: otherColorPhotos[2] || [] }
     ],
     temp: temp,
     tubeSite: siteChips.length > 0 ? siteChips : ['normal'],
@@ -2524,8 +2789,54 @@ function saveRecord() {
   }, 1200);
 }
 
-// ===== AI Chat =====
+// ===== AI Chat (默认关闭，可在「我的」入口开关控制) =====
+const AI_ENABLED_STORAGE_KEY = 'xyb_tube_care_ai_enabled';
+
+function loadAiAssistantEnabled() {
+  try {
+    return localStorage.getItem(AI_ENABLED_STORAGE_KEY) === 'true';
+  } catch (e) {
+    return false;
+  }
+}
+
+let aiAssistantEnabled = loadAiAssistantEnabled();
+
+function applyAiAssistantState() {
+  const wrapper = document.getElementById('aiFabWrapper');
+  const toggleBtn = document.getElementById('ai-assistant-toggle');
+  const statusText = document.getElementById('ai-assistant-status-text');
+  if (wrapper) wrapper.classList.toggle('disabled', !aiAssistantEnabled);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('on', aiAssistantEnabled);
+    toggleBtn.setAttribute('aria-checked', aiAssistantEnabled ? 'true' : 'false');
+  }
+  if (statusText) {
+    statusText.textContent = aiAssistantEnabled
+      ? '已开启 · 可点击右下角悬浮球提问'
+      : '已关闭（默认）· 开启后显示悬浮助手';
+  }
+  if (!aiAssistantEnabled) {
+    closeAiChat();
+  }
+}
+
+function toggleAiAssistant() {
+  aiAssistantEnabled = !aiAssistantEnabled;
+  try {
+    localStorage.setItem(AI_ENABLED_STORAGE_KEY, aiAssistantEnabled ? 'true' : 'false');
+  } catch (e) {
+    // 忽略本地存储不可用场景
+  }
+  applyAiAssistantState();
+  showToast(aiAssistantEnabled ? '已开启 AI 助手' : '已关闭 AI 助手');
+}
+
 function openAiChat() {
+  if (!aiAssistantEnabled) {
+    showToast('AI 助手已关闭，可在“我的”中开启');
+    return;
+  }
   document.getElementById('ai-overlay').classList.remove('hidden');
 }
 
@@ -2697,6 +3008,25 @@ function sendAiMsg() {
 // ===== Init on load =====
 init();
 </script>
+
+<!-- 首页管口状况弹窗 -->
+<div class="status-popover-overlay hidden" id="site-popover-overlay" onclick="closeSitePopover()">
+  <div class="status-popover" onclick="event.stopPropagation()">
+    <div class="popover-title">管口状况</div>
+    <div class="popover-toggle-group">
+      <button class="popover-toggle-btn active-normal" id="popover-btn-normal" onclick="selectSitePopoverType('normal')">✅ 正常</button>
+      <button class="popover-toggle-btn" id="popover-btn-abnormal" onclick="selectSitePopoverType('abnormal')">⚠️ 异常</button>
+    </div>
+    <div class="popover-sub-title" id="popover-sub-title" style="display:none;">具体症状（可多选）</div>
+    <div class="popover-sub-chips" id="popover-sub-chips" style="display:none;">
+      <span class="popover-sub-chip selected" data-site="redness" onclick="toggleSubChip(this)">红肿</span>
+      <span class="popover-sub-chip" data-site="exudate" onclick="toggleSubChip(this)">渗液</span>
+      <span class="popover-sub-chip" data-site="pain" onclick="toggleSubChip(this)">疼痛</span>
+      <span class="popover-sub-chip" data-site="purulent" onclick="toggleSubChip(this)">有脓</span>
+    </div>
+    <button class="popover-save-btn" onclick="saveSiteStatus()">保存</button>
+  </div>
+</div>
 
 </body>
 </html>

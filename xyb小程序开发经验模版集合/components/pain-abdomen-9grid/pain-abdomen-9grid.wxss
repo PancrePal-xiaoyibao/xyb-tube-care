@@ -1,0 +1,209 @@
+/* =====================================
+   pain-abdomen-9grid — 腹痛九宫格
+   ===================================== */
+
+.pain-container {
+  width: 100%;
+}
+
+/* 已选区域标签 */
+.pain-selected-tags {
+  margin-top: 24rpx;
+}
+
+.pain-hint-label {
+  font-size: 22rpx;
+  color: #8A9A8F;
+}
+
+.pain-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 12rpx;
+}
+
+.pain-tag {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 24rpx;
+  border: 2rpx solid #D4DDD7;
+  border-radius: 24rpx;
+  background: #FAFBFA;
+  font-size: 24rpx;
+  color: #2E3D35;
+  min-height: 64rpx;
+  transition: all 0.15s ease;
+}
+
+.pain-tag-active {
+  border-color: #176B52;
+  background: #EDF5F1;
+  color: #176B52;
+  font-weight: 600;
+}
+
+.pain-tag-hover {
+  opacity: 0.8;
+}
+
+/* 编辑面板 */
+.pain-editor {
+  margin-top: 32rpx;
+  background: #FAFBFA;
+  border: 2rpx solid #E5ECE7;
+  border-radius: 16rpx;
+  padding: 28rpx;
+}
+
+.pain-editor-header {
+  margin-bottom: 24rpx;
+}
+
+.pain-editor-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2E3D35;
+}
+
+/* 字段 */
+.pain-field {
+  margin-bottom: 28rpx;
+}
+
+.pain-field:last-child {
+  margin-bottom: 0;
+}
+
+.pain-field-label {
+  display: block;
+  font-size: 24rpx;
+  color: #5B6B63;
+  margin-bottom: 12rpx;
+}
+
+.pain-field-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.pain-field-label-row .pain-field-label {
+  margin-bottom: 0;
+}
+
+.pain-nrs-value {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #176B52;
+}
+
+/* Picker 伪装 */
+.pain-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 72rpx;
+  padding: 0 24rpx;
+  border: 2rpx solid #D4DDD7;
+  border-radius: 12rpx;
+  background: #FFFFFF;
+  font-size: 26rpx;
+  color: #2E3D35;
+}
+
+.pain-picker-arrow {
+  font-size: 32rpx;
+  color: #8A9A8F;
+  font-weight: 600;
+  transform: rotate(90deg);
+}
+
+/* Slider */
+.pain-slider-wrap {
+  margin-bottom: 12rpx;
+}
+
+.pain-nrs-desc {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.pain-nrs-label {
+  font-size: 24rpx;
+  color: #176B52;
+  font-weight: 600;
+}
+
+.pain-nrs-hint {
+  font-size: 22rpx;
+  color: #8A9A8F;
+}
+
+/* 疼痛性质芯片 */
+.pain-nature-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.pain-nature-chip {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 24rpx;
+  border: 2rpx solid #D4DDD7;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  font-size: 24rpx;
+  color: #2E3D35;
+  min-height: 64rpx;
+  transition: all 0.15s ease;
+}
+
+.pain-nature-active {
+  border-color: #176B52;
+  background: #EDF5F1;
+  color: #176B52;
+  font-weight: 600;
+}
+
+.pain-nature-chip-hover {
+  opacity: 0.8;
+}
+
+/* 补充描述 */
+.pain-textarea {
+  width: 100%;
+  min-height: 140rpx;
+  padding: 18rpx 24rpx;
+  border: 2rpx solid #D4DDD7;
+  border-radius: 12rpx;
+  background: #FFFFFF;
+  font-size: 26rpx;
+  color: #2E3D35;
+  line-height: 1.6;
+  box-sizing: border-box;
+}
+
+.pain-placeholder {
+  color: #B5C0B8;
+  font-size: 24rpx;
+}
+
+.pain-textarea-count {
+  text-align: right;
+  font-size: 20rpx;
+  color: #B5C0B8;
+  margin-top: 8rpx;
+}
+
+/* 空态 */
+.pain-empty-hint {
+  text-align: center;
+  font-size: 22rpx;
+  color: #8A9A8F;
+  margin-top: 32rpx;
+  padding: 48rpx 0;
+}

@@ -1,0 +1,121 @@
+<!--
+  pain-abdomen-9grid — 腹痛九宫格
+  基于 body-point-selector + 疼痛评分/频率/性质/描述扩展
+-->
+<view class="pain-container">
+  <!-- 腹部九宫格选点 -->
+  <body-point-selector
+    imageSrc="{{imageSrc}}"
+    zones="{{zones}}"
+    selectedIds="{{selectedZoneIds}}"
+    multiSelect="{{true}}"
+    dotSize="{{40}}"
+    activeColor="#176B52"
+    showLabels="{{false}}"
+    bind:zoneselect="onZoneSelect"
+  />
+
+  <!-- 选中区域标签列表（可选快速切换编辑目标） -->
+  <view class="pain-selected-tags" wx:if="{{selectedZoneIds.length > 0}}">
+    <text class="pain-hint-label">已选择的疼痛区域：</text>
+    <view class="pain-tags-row">
+      <view
+        wx:for="{{selectedZoneIds}}"
+        wx:key="*this"
+        wx:for-item="zoneId"
+        class="pain-tag {{activeEditZoneId === zoneId ? 'pain-tag-active' : ''}}"
+        data-zone-id="{{zoneId}}"
+        bindtap="_openPainEditor"
+        hover-class="pain-tag-hover"
+      >
+        <text>{{zones | zoneLabelById(zoneId)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 疼痛详情编辑面板（选中特定区域后展开） -->
+  <view class="pain-editor" wx:if="{{activeEditZoneId}}">
+    <view class="pain-editor-header">
+      <text class="pain-editor-title">「{{zones | zoneLabelById(activeEditZoneId)}}」疼痛详情</text>
+    </view>
+
+    <!-- 疼痛频率 -->
+    <view class="pain-field">
+      <text class="pain-field-label">疼痛频率</text>
+      <picker
+        mode="selector"
+        range="{{frequencyOptions}}"
+        range-key="label"
+        value="{{editFrequencyIndex}}"
+        bindchange="onFrequencyChange"
+      >
+        <view class="pain-picker">
+          <text>{{editFrequencyLabel || '请选择频率'}}</text>
+          <text class="pain-picker-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- NRS 疼痛评分 0-10 -->
+    <view class="pain-field">
+      <view class="pain-field-label-row">
+        <text class="pain-field-label">疼痛程度（0-10分）</text>
+        <text class="pain-nrs-value">{{editNrsScore}} 分</text>
+      </view>
+      <view class="pain-slider-wrap">
+        <slider
+          min="0"
+          max="10"
+          step="1"
+          value="{{editNrsScore}}"
+          activeColor="#176B52"
+          backgroundColor="#D4DDD7"
+          block-size="20"
+          show-value="{{true}}"
+          bindchange="onNrsChange"
+        />
+      </view>
+      <view class="pain-nrs-desc">
+        <text class="pain-nrs-label">{{nrsLabel}}</text>
+        <text class="pain-nrs-hint">{{nrsDesc}}</text>
+      </view>
+    </view>
+
+    <!-- 疼痛性质（多选） -->
+    <view class="pain-field">
+      <text class="pain-field-label">疼痛性质（可多选）</text>
+      <view class="pain-nature-grid">
+        <view
+          wx:for="{{natureOptions}}"
+          wx:key="value"
+          class="pain-nature-chip {{editNature.indexOf(item.value) >= 0 ? 'pain-nature-active' : ''}}"
+          data-value="{{item.value}}"
+          bindtap="onNatureToggle"
+          hover-class="pain-nature-chip-hover"
+        >
+          <text>{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 补充描述 -->
+    <view class="pain-field">
+      <text class="pain-field-label">补充描述（选填）</text>
+      <textarea
+        class="pain-textarea"
+        value="{{editDescription}}"
+        placeholder="可以描述疼痛什么时候开始、什么情况下加重或缓解..."
+        placeholder-class="pain-placeholder"
+        maxlength="200"
+        cursor-spacing="20"
+        bindblur="onDescriptionBlur"
+      />
+      <text class="pain-textarea-count">{{editDescription.length}}/200</text>
+    </view>
+  </view>
+
+  <!-- 未选中区域的提示 -->
+  <view class="pain-empty-hint" wx:elif="{{selectedZoneIds.length === 0}}">
+    <text>点击上方图示选择疼痛位置</text>
+  </view>
+</view>

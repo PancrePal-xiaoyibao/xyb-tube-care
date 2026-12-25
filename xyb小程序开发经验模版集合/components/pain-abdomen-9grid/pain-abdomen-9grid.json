@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "body-point-selector": "../body-point-selector/body-point-selector"
+  }
+}

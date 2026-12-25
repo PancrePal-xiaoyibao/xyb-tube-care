@@ -5,13 +5,14 @@ Thumbs.db
 # Env / secrets
 .env
 .env.*
-!.env.local
+!.env.example
 *.pem
 *.key
 
 # Editors / IDE
 .idea/
 .vscode/
+.codebuddy/
 *.swp
 *.swo
 

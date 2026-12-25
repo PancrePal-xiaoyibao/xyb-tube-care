@@ -1,0 +1,42 @@
+<!--
+  body-point-selector — 人体可视化选点
+  属性: imageSrc, zones, selectedIds, multiSelect, dotSize, activeColor
+  事件: zoneselect
+-->
+<view class="bps-container">
+  <!-- 底图 + 热点容器 -->
+  <view class="bps-image-wrap">
+    <image
+      class="bps-image"
+      src="{{imageSrc}}"
+      mode="widthFix"
+    />
+    <!-- 热点渲染 -->
+    <view
+      wx:for="{{_zoneStates}}"
+      wx:key="id"
+      class="bps-hotspot {{item.selected ? 'bps-selected' : ''}} {{item.disabled ? 'bps-disabled' : ''}}"
+      style="left: {{item.x}}%; top: {{item.y}}%; width: {{dotSize}}rpx; height: {{dotSize}}rpx; {{item.selected ? 'background:' + item.color + '; border-color:' + item.color : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onZoneTap"
+      hover-class="bps-hotspot-hover"
+    >
+      <text class="bps-hotspot-num" wx:if="{{showNumbers}}">{{index + 1}}</text>
+    </view>
+  </view>
+
+  <!-- 区域标签列表 -->
+  <view class="bps-zone-list" wx:if="{{showLabels}}">
+    <view
+      wx:for="{{_zoneStates}}"
+      wx:key="id"
+      class="bps-zone-item {{item.selected ? 'bps-selected' : ''}}"
+    >
+      <view class="bps-zone-dot"
+        style="width: {{dotSize * 0.5}}rpx; height: {{dotSize * 0.5}}rpx; {{item.selected ? 'background:' + item.color : ''}}"
+      ></view>
+      <text class="bps-zone-label">{{item.label}}</text>
+      <text class="bps-zone-check" wx:if="{{item.selected}}">✓</text>
+    </view>
+  </view>
+</view>
