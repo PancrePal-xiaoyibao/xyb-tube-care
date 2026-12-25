@@ -1,0 +1,19 @@
+# License — 小胰宝·带管护理君 (PancrePal Tube Care)
+
+Copyright (c) 2026 小胰宝社区 (PancrePal-xiaoyibao)
+
+本项目采用 **不可商用许可（Non-Commercial License）** 发布：
+
+## 1. 软件代码与原型
+- 适用协议：**PolyForm Noncommercial License 1.0.0**
+- 官方全文：https://polyformproject.org/licenses/noncommercial/1.0.0/
+- 允许：个人学习、科研、患者互助、非营利公益使用与修改。
+- 禁止：未经书面授权的任何商业用途（包括但不限于收费服务、闭源商用、商业 SaaS 集成或广告变现）。
+
+## 2. 文档、设计规范与科普内容
+- 适用协议：**Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**
+- 官方全文：https://creativecommons.org/licenses/by-nc-sa/4.0/
+- 转载或改编需署名“小胰宝社区”，不得用于商业用途，衍生作品须沿用相同许可。
+
+## 3. 医疗免责声明
+本仓库内的代码、原型与文档仅用于教育、自我管理与随访协助，不构成医疗诊断、处方或拔管指令。软件按“原样”（AS IS）提供，不附带任何明示或默示担保；实际诊疗与拔管决策请以主治医生意见为准。

@@ -51,6 +51,10 @@
 | `WECHAT_APP_ID` | 微信小程序 AppID（仅云函数） |
 | `FASTGPT_BASE_URL` | FastGPT 服务地址（M2, 仅服务端） |
 
-## 证书
+## 许可协议
 
-内部项目，不对外开源。
+本项目公开仓库采用 **不可商用协议**：
+- 代码与原型：[PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/)
+- 文档与设计规范：[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
+详见 [LICENSE](./LICENSE)。未经书面授权禁止用于任何商业用途。
